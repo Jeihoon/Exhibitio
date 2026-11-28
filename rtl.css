@@ -1,0 +1,2 @@
+/* RTL tweaks for Exhibitio */
+body { direction: rtl; unicode-bidi: embed; }

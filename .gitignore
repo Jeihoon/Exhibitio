@@ -1,0 +1,51 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# Windows
+Thumbs.db
+Desktop.ini
+
+# IDE and editor settings
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Dependencies
+node_modules/
+vendor/
+
+# Environment and credentials
+.env
+.env.*
+!.env.example
+wp-config.php
+auth.json
+*.pem
+*.key
+
+# Logs
+*.log
+debug.log
+npm-debug.log*
+
+# Temporary files
+*.tmp
+*.bak
+*.backup
+*.old
+
+# Archives and database backups
+*.zip
+*.tar
+*.tar.gz
+*.sql
+*.sql.gz
+
+# Testing and cache
+coverage/
+.cache/
+.phpunit.result.cache
