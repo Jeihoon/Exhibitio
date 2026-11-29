@@ -49,3 +49,8 @@ npm-debug.log*
 coverage/
 .cache/
 .phpunit.result.cache
+
+# Playwright output
+/test-results/
+/playwright-report/
+/blob-report/
