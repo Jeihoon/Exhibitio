@@ -248,6 +248,7 @@
 
             if (open) {
 
+                searchDropdown.dispatchEvent(new CustomEvent('exhibitio:search-opening', { bubbles: true }));
                 updateSearchHeight();
 
                 if (searchInput) {
@@ -431,32 +432,94 @@
     ====================================================== */
 
     function initMegaMenu() {
-
-        qsa(
-            '.site-header .menu > li.has-mega'
-        ).forEach(function (item) {
-
-            if (item.closest('.offcanvas-panel')) {
-                return;
-            }
-
-            const megaMenu = item.querySelector(
-                '.mega-menu'
-            );
-
-            if (!megaMenu) {
-                return;
-            }
-
-            addHoverIntent(
-                item,
-                megaMenu,
-                openDropdown,
-                closeDropdown
-            );
-
+        const mobile = window.matchMedia('(max-width: 1024px)');
+        const entries = qsa('.site-header .menu > li.has-mega').flatMap(item => {
+            const toggle = item.querySelector(':scope > .mega-toggle');
+            const panel = toggle && document.getElementById(toggle.getAttribute('aria-controls'));
+            return panel && panel.parentElement === item ? [{ item, toggle, panel }] : [];
         });
 
+        if (!entries.length) return;
+
+        let active = null;
+        let hoverTimer;
+
+        function close(restoreFocus = false) {
+            clearTimeout(hoverTimer);
+            if (!active) return;
+
+            const { toggle, panel } = active;
+            active = null;
+            if (restoreFocus && panel.contains(document.activeElement)) {
+                const trigger = mobile.matches ? qs('.site-header .offcanvas-toggle') : toggle;
+                if (trigger) trigger.focus({ preventScroll: true });
+            }
+            toggle.setAttribute('aria-expanded', 'false');
+            panel.inert = true;
+            panel.classList.remove('is-open');
+        }
+
+        function open(entry) {
+            if (mobile.matches || active === entry ||
+                qs('#exhibitio-offcanvas[aria-hidden="false"], #searchBarDropdown.show')) return;
+
+            close(true);
+            active = entry;
+            entry.toggle.setAttribute('aria-expanded', 'true');
+            entry.panel.inert = false;
+            entry.panel.classList.add('is-open');
+        }
+
+        entries.forEach(entry => {
+            on(entry.item, 'pointerenter', event => {
+                if (event.pointerType !== 'mouse' || mobile.matches) return;
+                clearTimeout(hoverTimer);
+                hoverTimer = setTimeout(() => {
+                    if (!active || active === entry || !active.panel.contains(document.activeElement)) {
+                        open(entry);
+                    }
+                }, 100);
+            });
+
+            on(entry.item, 'pointerleave', event => {
+                if (event.pointerType !== 'mouse') return;
+                clearTimeout(hoverTimer);
+                const closing = active;
+                if (!closing) return;
+                hoverTimer = setTimeout(() => {
+                    if (active === closing && !closing.item.matches(':hover') &&
+                        !closing.item.contains(document.activeElement)) close();
+                }, 150);
+            });
+
+            on(entry.toggle, 'click', () => {
+                clearTimeout(hoverTimer);
+                if (active === entry) {
+                    close(true);
+                } else {
+                    open(entry);
+                }
+            });
+
+            on(entry.item, 'focusout', event => {
+                if (active === entry && !entry.item.contains(event.relatedTarget) &&
+                    !entry.item.matches(':hover')) close();
+            });
+        });
+
+        on(document, 'click', event => {
+            if (active && !active.item.contains(event.target)) close(true);
+        });
+        on(document, 'keydown', event => {
+            if (event.key !== 'Escape' || event.defaultPrevented) return;
+            if (active) event.preventDefault();
+            close(true);
+        });
+        on(mobile, 'change', () => {
+            if (mobile.matches) close(true);
+        });
+        on(document, 'exhibitio:search-opening', () => close(true));
+        on(document, 'exhibitio:offcanvas-opening', () => close(true));
     }
 
     /* ======================================================
@@ -472,8 +535,7 @@
             }
 
             qsa(
-                '.site-header .sub-menu.is-open, ' +
-                '.site-header .mega-menu.is-open'
+                '.site-header .sub-menu.is-open'
             ).forEach(function (element) {
 
                 element.classList.remove('is-open');
