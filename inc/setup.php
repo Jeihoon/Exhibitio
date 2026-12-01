@@ -91,7 +91,7 @@ add_action( 'wp_enqueue_scripts', function () {
         'bootstrap-css',
         $theme_uri . '/assets/css/bootstrap.min.css',
         array(),
-        '5.3.0'
+        '4.4.1'
     );
 
 
