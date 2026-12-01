@@ -9,9 +9,16 @@ if ( ! defined( 'ABSPATH' ) ) exit;
  */
 class Exhibitio_Offcanvas_Walker extends Walker_Nav_Menu {
 
+	/**
+	 * Submenu IDs recorded by the parent item at each depth.
+	 *
+	 * @var string[]
+	 */
+	private $submenu_ids = array();
+
     public function start_lvl( &$output, $depth = 0, $args = [] ) {
         $indent = str_repeat("\t", $depth);
-        $output .= "\n$indent<ul class=\"sub-menu\">\n";
+        $output .= "\n$indent<ul class=\"sub-menu\" id=\"" . esc_attr( $this->submenu_ids[ $depth ] ) . "\" inert>\n";
     }
 
     public function start_el( &$output, $item, $depth = 0, $args = [], $id = 0 ) {
@@ -35,10 +42,6 @@ class Exhibitio_Offcanvas_Walker extends Walker_Nav_Menu {
         $atts['rel']    = ! empty( $item->xfn )        ? $item->xfn        : '';
         $atts['href']   = ! empty( $item->url )        ? $item->url        : '';
 
-        if ( in_array( 'menu-item-has-children', $classes, true ) ) {
-            $atts['aria-haspopup'] = 'true';
-        }
-
         $atts = apply_filters( 'nav_menu_link_attributes', $atts, $item, $args );
         $attributes = '';
         foreach ( $atts as $attr => $value ) {
@@ -60,10 +63,14 @@ class Exhibitio_Offcanvas_Walker extends Walker_Nav_Menu {
         $item_output .= '</a>';
 
         // Toggle (if has children)
-        if ( in_array( 'menu-item-has-children', $classes, true ) ) {
-            $item_output .= '<button class="submenu-toggle" aria-expanded="false">'
-                         . '<span class="icon">+</span>'
-                         . '<span class="screen-reader-text">' . esc_html__( 'Toggle submenu', 'exhibitio' ) . '</span>'
+        $max_depth = (int) ( $args->depth ?? 0 );
+        if ( $this->has_children && ( 0 === $max_depth || $depth + 1 < $max_depth ) ) {
+            $this->submenu_ids[ $depth ] = wp_unique_id( 'exhibitio-offcanvas-submenu-' );
+
+            /* translators: %s: Parent navigation item title. */
+            $label        = sprintf( __( 'Toggle submenu for %s', 'exhibitio' ), wp_strip_all_tags( $item->title ) );
+            $item_output .= '<button type="button" class="submenu-toggle" aria-expanded="false" aria-controls="' . esc_attr( $this->submenu_ids[ $depth ] ) . '" aria-label="' . esc_attr( $label ) . '">'
+                         . '<span class="icon" aria-hidden="true">+</span>'
                          . '</button>';
         }
 

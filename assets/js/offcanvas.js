@@ -43,7 +43,13 @@
     }
   }
 
-  let lastActiveEl = null;
+  function canFocus(element) {
+    return element instanceof HTMLElement &&
+      !element.matches(':disabled') &&
+      !element.closest('[inert], [aria-hidden="true"]') &&
+      element.getClientRects().length > 0 &&
+      getComputedStyle(element).visibility === 'visible';
+  }
 
   /* ==========================================================
    * SUBMENU HELPERS
@@ -55,37 +61,16 @@
     element.classList.add('is-open');
 
     element.style.maxHeight = element.scrollHeight + 'px';
-
-    // Expand any already-open ancestor submenu.
-    updateParentHeights(element);
   }
 
   function slideUp(element) {
     if (!element) return;
 
+    // An expanded submenu can have an unconstrained height.
+    element.style.maxHeight = element.offsetHeight + 'px';
+    element.getBoundingClientRect();
     element.classList.remove('is-open');
-
     element.style.maxHeight = '0px';
-
-    updateParentHeights(element);
-  }
-
-  /**
-   * Update parent submenu heights when nested
-   * accordion menus expand or collapse.
-   */
-  function updateParentHeights(element) {
-    let parent = element.parentElement
-      ? element.parentElement.closest('.sub-menu.is-open')
-      : null;
-
-    while (parent) {
-      parent.style.maxHeight = parent.scrollHeight + 'px';
-
-      parent = parent.parentElement
-        ? parent.parentElement.closest('.sub-menu.is-open')
-        : null;
-    }
   }
 
   /**
@@ -95,6 +80,7 @@
     if (!panel) return;
 
     qsa('.sub-menu', panel).forEach(submenu => {
+      submenu.inert = true;
       submenu.classList.remove('is-open');
       submenu.style.maxHeight = '0px';
     });
@@ -131,13 +117,53 @@
     const closeBtn = qs('.offcanvas-close', panel);
 
     let isOpen = false;
-    let previousOverflow = '';
+    let opener = null;
+    let previousOverflow = [];
+    const overflowProperties = ['overflow-x', 'overflow-y'];
+    const background = [];
+    const openLabels = new Map(toggles.map(button => [
+      button, button.getAttribute('aria-label')
+    ]));
+
+    function makeBackgroundInert() {
+      // Skip the drawer's ancestor path and leave the backdrop clickable.
+      for (let branch = panel; branch.parentElement && branch !== $doc.body;
+        branch = branch.parentElement) {
+        Array.from(branch.parentElement.children).forEach(sibling => {
+          if (!(sibling instanceof HTMLElement) || sibling === branch ||
+            sibling === backdrop || sibling.contains(backdrop) || sibling.inert) {
+            return;
+          }
+
+          sibling.inert = true;
+          background.push(sibling);
+        });
+      }
+    }
+
+    function restoreFocus() {
+      const target = [opener, ...toggles].find(canFocus);
+
+      if (target) {
+        target.focus({ preventScroll: true });
+        if ($doc.activeElement === target) return;
+      }
+
+      const main = qsa('main, [role="main"]').find(canFocus);
+      if (!main) return;
+
+      const hadTabindex = main.hasAttribute('tabindex');
+      if (!hadTabindex) main.setAttribute('tabindex', '-1');
+      main.focus({ preventScroll: true });
+      if (!hadTabindex) main.removeAttribute('tabindex');
+    }
 
     /* ========================================================
      * INITIAL STATE
      * ======================================================== */
 
     panel.setAttribute('aria-hidden', 'true');
+    panel.inert = true;
     backdrop.hidden = true;
 
     toggles.forEach(button => {
@@ -159,17 +185,19 @@
 
       if (isOpen) return;
 
-      lastActiveEl = event && event.currentTarget
+      opener = event && event.currentTarget
         ? event.currentTarget
         : $doc.activeElement;
 
       isOpen = true;
+      panel.dispatchEvent(new CustomEvent('exhibitio:offcanvas-opening', { bubbles: true }));
 
       // Show backdrop.
       backdrop.hidden = false;
 
       // Open panel.
       panel.setAttribute('aria-hidden', 'false');
+      panel.inert = false;
 
       // Animate hamburger into X.
       toggles.forEach(button => {
@@ -178,32 +206,20 @@
 
         button.setAttribute('aria-expanded', 'true');
 
-        button.setAttribute(
-          'aria-label',
-          'Close Menu'
-        );
+        if (button.dataset.closeLabel) {
+          button.setAttribute('aria-label', button.dataset.closeLabel);
+        }
 
       });
 
-      // Prevent background scrolling.
-      previousOverflow = $html.style.overflow;
+      // Preserve each overflow axis and its inline priority.
+      previousOverflow = overflowProperties.map(property => [
+        property, $html.style.getPropertyValue(property), $html.style.getPropertyPriority(property)
+      ]);
+      overflowProperties.forEach(property => $html.style.setProperty(property, 'hidden', 'important'));
 
-      $html.style.overflow = 'hidden';
-
-      // Move keyboard focus into the panel.
-      if (closeBtn) {
-
-        closeBtn.focus({
-          preventScroll: true
-        });
-
-      } else {
-
-        panel.focus({
-          preventScroll: true
-        });
-
-      }
+      (closeBtn || panel).focus({ preventScroll: true });
+      makeBackgroundInert();
     }
 
     /* ========================================================
@@ -216,12 +232,6 @@
 
       isOpen = false;
 
-      // Close panel.
-      panel.setAttribute('aria-hidden', 'true');
-
-      // Hide backdrop.
-      backdrop.hidden = true;
-
       // Reset hamburger buttons.
       toggles.forEach(button => {
 
@@ -229,32 +239,25 @@
 
         button.setAttribute('aria-expanded', 'false');
 
-        button.setAttribute(
-          'aria-label',
-          'Open Menu'
-        );
-
+        const label = openLabels.get(button);
+        if (label === null) {
+          button.removeAttribute('aria-label');
+        } else {
+          button.setAttribute('aria-label', label);
+        }
       });
 
-      // Restore page scrolling.
-      $html.style.overflow = previousOverflow;
+      background.splice(0).forEach(element => { element.inert = false; });
+      restoreFocus();
 
-      // Reset all accordion submenus.
+      panel.inert = true;
+      panel.setAttribute('aria-hidden', 'true');
+      backdrop.hidden = true;
+      previousOverflow.forEach(([property, value, priority]) => {
+        $html.style.setProperty(property, value, priority);
+      });
       closeAllSubmenus(panel);
-
-      // Return focus to the original trigger.
-      if (
-        lastActiveEl &&
-        typeof lastActiveEl.focus === 'function'
-      ) {
-
-        lastActiveEl.focus({
-          preventScroll: true
-        });
-
-      }
-
-      lastActiveEl = null;
+      opener = null;
     }
 
     /* ========================================================
@@ -298,92 +301,49 @@
     // Close button.
     on(closeBtn, 'click', closePanel);
 
-    // Escape key.
     on($doc, 'keydown', function (event) {
-
       if (!isOpen) return;
 
       if (event.key === 'Escape') {
-
         event.preventDefault();
-
+        event.stopImmediatePropagation();
         closePanel();
-
-      }
-
-    });
-
-    /* ========================================================
-     * KEYBOARD FOCUS TRAP
-     * ======================================================== */
-
-    on(panel, 'keydown', function (event) {
-
-      if (!isOpen || event.key !== 'Tab') return;
-
-      const focusableElements = qsa(
-        'a[href], button:not([disabled]), input:not([disabled]), ' +
-        'select:not([disabled]), textarea:not([disabled]), ' +
-        '[tabindex]:not([tabindex="-1"])',
-        panel
-      ).filter(element => {
-        return element.getClientRects().length > 0;
-      });
-
-      if (!focusableElements.length) {
-
-        event.preventDefault();
-
         return;
       }
 
-      const firstElement = focusableElements[0];
+      if (event.key !== 'Tab') return;
 
-      const lastElement =
-        focusableElements[focusableElements.length - 1];
+      const focusable = qsa(
+        'a[href], button, input, select, textarea, [tabindex]', panel
+      ).filter(element => element.tabIndex >= 0 && canFocus(element));
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      const active = $doc.activeElement;
 
-      if (
-        event.shiftKey &&
-        $doc.activeElement === firstElement
-      ) {
-
+      if (!focusable.includes(active) || (event.shiftKey ? active === first : active === last)) {
         event.preventDefault();
-
-        lastElement.focus();
-
-      } else if (
-        !event.shiftKey &&
-        $doc.activeElement === lastElement
-      ) {
-
-        event.preventDefault();
-
-        firstElement.focus();
-
+        const target = event.shiftKey ? last : first;
+        (target || panel).focus();
       }
+    }, true);
 
+    on($doc, 'focusin', function (event) {
+      if (isOpen && !panel.contains(event.target)) {
+        (closeBtn || panel).focus({ preventScroll: true });
+      }
     });
 
-    /* ========================================================
-     * CLOSE WHEN MENU LINK IS CLICKED
-     * ======================================================== */
+    on(panel, 'click', function (event) {
+      const link = event.target.closest('a[href]');
+      if (!link || event.defaultPrevented) return;
 
-    qsa('a[href]', panel).forEach(link => {
+      // A bare hash has no destination. Its disclosure button controls the submenu.
+      if (link.getAttribute('href').trim() === '#') {
+        event.preventDefault();
+        return;
+      }
 
-      on(link, 'click', function () {
-
-        // Parent accordion links are handled separately.
-        if (
-          link.closest('.menu-item-has-children') &&
-          link.matches('.menu-item-inner > a')
-        ) {
-          return;
-        }
-
-        closePanel();
-
-      });
-
+      closePanel();
     });
 
     /* ========================================================
@@ -411,93 +371,39 @@
     // Start with all submenus closed.
     closeAllSubmenus(panel);
 
-    /* ========================================================
-     * INITIALIZE MENU ITEMS
-     * ======================================================== */
+    qsa('.submenu-toggle[aria-controls]', panel).forEach(button => {
+      const submenu = $doc.getElementById(button.getAttribute('aria-controls'));
+      if (!submenu || !panel.contains(submenu)) return;
 
-    qsa('.menu-item-has-children', panel).forEach(item => {
+      on(button, 'click', function () {
+        const expanded = button.getAttribute('aria-expanded') === 'true';
+        button.setAttribute('aria-expanded', String(!expanded));
 
-      const inner = qs('.menu-item-inner', item);
-
-      if (!inner) return;
-
-      const button = qs('.submenu-toggle', inner);
-
-      const link = qs('a', inner);
-
-      const submenu = Array.from(item.children).find(
-        child => child.classList.contains('sub-menu')
-      );
-
-      if (!submenu || !button) return;
-
-      /* ======================================================
-       * INITIAL STATE
-       * ====================================================== */
-
-      button.setAttribute('aria-expanded', 'false');
-
-      submenu.classList.remove('is-open');
-
-      submenu.style.maxHeight = '0px';
-
-      /* ======================================================
-       * TOGGLE SUBMENU
-       * ====================================================== */
-
-      function toggleSubmenu(event) {
-
-        event.preventDefault();
-
-        event.stopPropagation();
-
-        const isExpanded =
-          button.getAttribute('aria-expanded') === 'true';
-
-        if (isExpanded) {
-
-          // Collapse submenu.
-          button.setAttribute(
-            'aria-expanded',
-            'false'
-          );
-
-          slideUp(submenu);
-
-        } else {
-
-          // Expand submenu.
-          button.setAttribute(
-            'aria-expanded',
-            'true'
-          );
-
-          slideDown(submenu);
-
+        if (expanded && submenu.contains($doc.activeElement)) {
+          button.focus();
         }
 
-      }
+        submenu.inert = expanded;
 
-      /* ======================================================
-       * TOGGLE BUTTON CLICK
-       * ====================================================== */
+        if (expanded) {
+          slideUp(submenu);
+        } else {
+          // Let open ancestors follow the nested submenu's animated height.
+          for (let parent = submenu.parentElement.closest('.sub-menu.is-open');
+            parent; parent = parent.parentElement.closest('.sub-menu.is-open')) {
+            parent.style.maxHeight = 'none';
+          }
 
-      on(button, 'click', toggleSubmenu);
+          slideDown(submenu);
+        }
+      });
 
-      /* ======================================================
-       * PARENT LINK CLICK
-       * ====================================================== */
-
-      // Parent menu links open their submenu instead
-      // of navigating to another page.
-      if (link) {
-
-        on(link, 'click', toggleSubmenu);
-
-      }
-
+      on(submenu, 'transitionend', function (event) {
+        if (event.target === submenu && event.propertyName === 'max-height' && !submenu.inert) {
+          submenu.style.maxHeight = 'none';
+        }
+      });
     });
-
   }
 
   /* ==========================================================

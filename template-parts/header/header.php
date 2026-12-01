@@ -163,6 +163,7 @@ get_template_part(
         type="button"
         class="offcanvas-toggle"
         aria-label="<?php esc_attr_e( 'Open Menu', 'exhibitio' ); ?>"
+		data-close-label="<?php esc_attr_e( 'Close Menu', 'exhibitio' ); ?>"
         aria-controls="exhibitio-offcanvas"
         aria-expanded="false"
     >

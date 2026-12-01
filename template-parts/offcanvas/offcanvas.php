@@ -16,12 +16,14 @@ $socials  = [
 
 <aside id="<?php echo esc_attr( $panel_id ); ?>"
        class="offcanvas-panel"
-       role="complementary"
+       role="dialog"
+		aria-modal="true"
        aria-label="<?php esc_attr_e( 'Off-Canvas Menu', 'exhibitio' ); ?>"
        aria-hidden="true"
+		inert
        tabindex="-1">
 
-  <button class="offcanvas-close" aria-label="<?php esc_attr_e( 'Close panel', 'exhibitio' ); ?>">×</button>
+  <button type="button" class="offcanvas-close" aria-label="<?php esc_attr_e( 'Close panel', 'exhibitio' ); ?>">×</button>
 
   <div class="offcanvas-inner">
 

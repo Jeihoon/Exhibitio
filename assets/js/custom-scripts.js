@@ -225,7 +225,11 @@
             );
         }
 
-        function setSearchState(open) {
+        function setSearchState(open, restoreFocus = false) {
+
+            if (!open && restoreFocus) {
+                searchToggle.focus({ preventScroll: true });
+            }
 
             searchDropdown.classList.toggle(
                 'show',
@@ -258,18 +262,30 @@
         /* Toggle search */
         on(searchToggle, 'click', function () {
 
+            if (qs('#exhibitio-offcanvas[aria-hidden="false"]')) {
+                return;
+            }
+
             const isOpen = searchDropdown.classList
                 .contains('show');
 
-            setSearchState(!isOpen);
+            setSearchState(!isOpen, isOpen);
 
+        });
+
+        on(document, 'exhibitio:offcanvas-opening', function () {
+            if (searchDropdown.classList.contains('show')) {
+                setSearchState(false, searchDropdown.contains(document.activeElement));
+            }
         });
 
         /* Escape closes search */
         on(document, 'keydown', function (event) {
 
-            if (event.key === 'Escape') {
-                setSearchState(false);
+            if (event.key === 'Escape' && !event.defaultPrevented &&
+                searchDropdown.classList.contains('show')) {
+                event.preventDefault();
+                setSearchState(false, true);
             }
 
         });
@@ -451,7 +467,7 @@
 
         on(document, 'keydown', function (event) {
 
-            if (event.key !== 'Escape') {
+            if (event.key !== 'Escape' || event.defaultPrevented) {
                 return;
             }
 
@@ -469,85 +485,7 @@
     }
 
     /* ======================================================
-       7. BURGER TOGGLE SYNCHRONIZATION
-    ====================================================== */
-
-    function initBurgerToggle() {
-
-        const panel = qs(
-            '#exhibitio-offcanvas'
-        );
-
-        const backdrop = qs(
-            '#exhibitio-offcanvas-backdrop'
-        );
-
-        const toggles = qsa(
-            '.offcanvas-toggle'
-        );
-
-        const closeButton = qs(
-            '.offcanvas-close'
-        );
-
-        if (
-            !panel ||
-            !backdrop ||
-            !toggles.length
-        ) {
-            return;
-        }
-
-        function setBurgerState(active) {
-
-            toggles.forEach(function (button) {
-
-                button.classList.toggle(
-                    'is-active',
-                    active
-                );
-
-            });
-
-        }
-
-        const observer = new MutationObserver(
-            function () {
-
-                const isOpen =
-                    panel.getAttribute('aria-hidden') ===
-                    'false';
-
-                setBurgerState(isOpen);
-
-            }
-        );
-
-        observer.observe(panel, {
-            attributes: true,
-            attributeFilter: ['aria-hidden']
-        });
-
-        if (closeButton) {
-
-            on(closeButton, 'click', function () {
-
-                setBurgerState(false);
-
-            });
-
-        }
-
-        on(backdrop, 'click', function () {
-
-            setBurgerState(false);
-
-        });
-
-    }
-
-    /* ======================================================
-       8. INITIALIZE GLOBAL FEATURES
+       7. INITIALIZE GLOBAL FEATURES
     ====================================================== */
 
     function initExhibitio() {
@@ -563,9 +501,6 @@
 
         /* Escape key */
         initEscapeKeyListener();
-
-        /* Burger synchronization */
-        initBurgerToggle();
 
         /* Sticky header enabled in Customizer */
         if (

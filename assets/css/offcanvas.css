@@ -51,6 +51,7 @@
 
     overflow-x: hidden;
     overflow-y: auto;
+    overscroll-behavior-y: contain;
 
     transform: translateX(100%);
     visibility: hidden;
@@ -68,6 +69,8 @@
     transform: translateX(0);
     visibility: visible;
     pointer-events: auto;
+    /* Make the close button focusable as soon as the drawer opens. */
+    transition-property: transform;
 }
 
 /* ============================
