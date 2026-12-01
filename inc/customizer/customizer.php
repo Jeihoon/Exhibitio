@@ -689,7 +689,11 @@ add_action( 'wp_head', function () {
     $accent       = sanitize_hex_color( get_theme_mod( 'exhibitio_accent_color', '#503AA8' ) ) ?: '#503AA8';
     $footer_bg    = sanitize_hex_color( get_theme_mod( 'exhibitio_footer_bg', '#111111' ) ) ?: '#111111';
     $footer_image = esc_url( get_theme_mod( 'exhibitio_footer_background_image', '' ) );
-    $footer_overlay_hex = sanitize_hex_color( get_theme_mod( 'exhibitio_footer_overlay_color', '#111111' ) ) ?: '#111111';
+
+	$footer_overlay_value = get_theme_mod( 'exhibitio_footer_overlay_color', '#111111' );
+	$footer_overlay_hex   = is_string( $footer_overlay_value ) ? sanitize_hex_color( $footer_overlay_value ) : null;
+	$footer_overlay_hex   = $footer_overlay_hex ?: '#111111';
+
     $footer_overlay_opacity = max( 0, min( 100, absint( get_theme_mod( 'exhibitio_footer_overlay_opacity', 65 ) ) ) ) / 100;
     $footer_position = get_theme_mod( 'exhibitio_footer_background_position', 'center center' );
     $allowed_footer_positions = [ 'center center', 'center top', 'center bottom', 'left center', 'right center' ];
@@ -697,7 +701,13 @@ add_action( 'wp_head', function () {
         $footer_position = 'center center';
     }
     // Convert a validated hex color to CSS rgba for the overlay.
-    $footer_overlay_rgb = sscanf( ltrim( $footer_overlay_hex, '#' ), '%02x%02x%02x' );
+	$footer_overlay_digits = substr( $footer_overlay_hex, 1 );
+	if ( 3 === strlen( $footer_overlay_digits ) ) {
+		$footer_overlay_digits = preg_replace( '/(.)/', '$1$1', $footer_overlay_digits );
+	}
+
+	$footer_overlay_rgb = sscanf( $footer_overlay_digits, '%02x%02x%02x' );
+
     $footer_overlay_rgba = sprintf(
         'rgba(%d, %d, %d, %.2f)',
         $footer_overlay_rgb[0],

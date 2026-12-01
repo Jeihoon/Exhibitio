@@ -31,9 +31,9 @@ class Exhibitio_Social_Icons_Widget extends WP_Widget {
             $this->id_base
         );
 
-        $icon_color  = $instance['icon_color'] ?? '';
-        $hover_color = $instance['icon_hover_color'] ?? '';
-        $bg_color    = $instance['bg_color'] ?? '';
+		$icon_color  = self::sanitize_color( $instance['icon_color'] ?? null ) ?? '';
+		$hover_color = self::sanitize_color( $instance['icon_hover_color'] ?? null ) ?? '';
+		$bg_color    = self::sanitize_color( $instance['bg_color'] ?? null ) ?? '';
         $shape       = $instance['icon_shape'] ?? 'none';
         $icon_size   = absint( $instance['icon_size'] ?? 20 );
         $bg_size     = absint( $instance['bg_size'] ?? 40 );
@@ -472,81 +472,83 @@ class Exhibitio_Social_Icons_Widget extends WP_Widget {
        SAVE WIDGET SETTINGS
     ====================================================== */
 
-    public function update( $new_instance, $old_instance ) {
+	/**
+	 * Validate an optional widget color.
+	 *
+	 * @param mixed $value Submitted or stored color.
+	 * @return string|null Hex color or empty string when valid, null otherwise.
+	 */
+	private static function sanitize_color( $value ) {
+		return is_string( $value ) ? sanitize_hex_color( $value ) : null;
+	}
 
-        $instance = [];
+	public function update( $new_instance, $old_instance ) {
+		$networks = array(
+			'facebook',
+			'twitter',
+			'instagram',
+			'linkedin',
+			'youtube',
+			'tiktok',
+			'github',
+		);
+		$defaults = array(
+			'title'            => '',
+			'icon_color'       => '',
+			'icon_hover_color' => '',
+			'bg_color'         => '',
+			'icon_shape'       => 'none',
+			'icon_size'        => 20,
+			'bg_size'          => 40,
+		) + array_fill_keys( $networks, '' );
+		$instance = array_replace( $defaults, is_array( $old_instance ) ? $old_instance : array() );
 
+		if ( ! is_array( $new_instance ) ) {
+			return $instance;
+		}
 
-        /* Save widget title */
+		$title = $new_instance['title'] ?? null;
+		if ( is_string( $title ) ) {
+			$instance['title'] = sanitize_text_field( $title );
+		}
 
-        $instance['title'] = sanitize_text_field(
-            $new_instance['title'] ?? ''
-        );
+		foreach ( array( 'icon_color', 'icon_hover_color', 'bg_color' ) as $key ) {
+			$color = self::sanitize_color( $new_instance[ $key ] ?? null );
+			if ( null !== $color ) {
+				$instance[ $key ] = $color;
+			}
+		}
 
+		$shape = $new_instance['icon_shape'] ?? null;
+		if ( in_array( $shape, array( 'none', 'square', 'circle' ), true ) ) {
+			$instance['icon_shape'] = $shape;
+		}
 
-        /* Save colors */
+		$size_limits = array(
+			'icon_size' => array( 10, 100 ),
+			'bg_size'   => array( 20, 120 ),
+		);
+		foreach ( $size_limits as $key => [ $minimum, $maximum ] ) {
+			$size = $new_instance[ $key ] ?? null;
+			if ( is_int( $size ) || ( is_string( $size ) && preg_match( '/^[+-]?[0-9]+$/D', $size ) ) ) {
+				$instance[ $key ] = max( $minimum, min( $maximum, (int) $size ) );
+			}
+		}
 
-        $instance['icon_color'] = sanitize_hex_color(
-            $new_instance['icon_color'] ?? ''
-        );
+		foreach ( $networks as $network ) {
+			$value = $new_instance[ $network ] ?? null;
+			if ( ! is_string( $value ) ) {
+				continue;
+			}
 
-        $instance['icon_hover_color'] = sanitize_hex_color(
-            $new_instance['icon_hover_color'] ?? ''
-        );
+			$url = trim( $value );
+			$url = '#' === $url ? '#' : esc_url_raw( $url );
+			if ( '' === $value || '' !== $url ) {
+				$instance[ $network ] = $url;
+			}
+		}
 
-        $instance['bg_color'] = sanitize_hex_color(
-            $new_instance['bg_color'] ?? ''
-        );
-
-
-        /* Save icon shape */
-
-        $shape = $new_instance['icon_shape'] ?? 'none';
-
-        $instance['icon_shape'] = in_array(
-            $shape,
-            [ 'none', 'square', 'circle' ],
-            true
-        ) ? $shape : 'none';
-
-
-        /* Save icon sizes */
-
-        $instance['icon_size'] = max(
-            10,
-            min( 100, (int) ( $new_instance['icon_size'] ?? 20 ) )
-        );
-
-        $instance['bg_size'] = max(
-            20,
-            min( 120, (int) ( $new_instance['bg_size'] ?? 40 ) )
-        );
-
-
-        /* Save social media links */
-
-        $networks = [
-            'facebook',
-            'twitter',
-            'instagram',
-            'linkedin',
-            'youtube',
-            'tiktok',
-            'github'
-        ];
-
-        foreach ( $networks as $network ) {
-
-            $url = trim( $new_instance[ $network ] ?? '' );
-
-            $instance[ $network ] = ( $url === '#' )
-                ? '#'
-                : esc_url_raw( $url );
-
-        }
-
-        return $instance;
-
-    }
+		return $instance;
+	}
 
 }
