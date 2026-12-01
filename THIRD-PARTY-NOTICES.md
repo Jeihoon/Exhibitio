@@ -31,9 +31,11 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ```
 
-### Placeholder image
+### First-party artwork
 
-`assets/images/placeholder.jpg` is bundled and used as a fallback image. Its source, author, and redistribution rights have not been established. Public distribution is pending rights confirmation or an approved replacement.
+The file `assets/images/placeholder.jpg` is original artwork created by Amin Rahnama, the Exhibitio theme author. It displays the word “Exhibitio” on a gray background and serves as a fallback image for blog cards, related posts, and the Exhibitio Recent Posts widget when a featured image is unavailable.
+
+The artwork is licensed under GPL-2.0-or-later. The author has explicitly authorized its redistribution as part of Exhibitio, including its public source repository and installable theme package.
 
 ## Externally loaded assets
 

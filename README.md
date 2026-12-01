@@ -26,4 +26,4 @@ Native hero and Book editor saves, live widget administration, native Customizer
 
 ## License and distribution
 
-Exhibitio is licensed under the GNU General Public License version 2 or later. See [LICENSE](LICENSE) and [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). Public distribution remains pending resolution of the bundled placeholder image's redistribution rights. Commercial plugin packages and credentials belong outside the public repository and theme package.
+Exhibitio is licensed under the GNU General Public License version 2 or later. See [LICENSE](LICENSE) and [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). The bundled placeholder image is original artwork created by the theme author, licensed under GPL-2.0-or-later, and authorized for redistribution as part of Exhibitio. Commercial plugin packages and credentials belong outside the public repository and theme package.
