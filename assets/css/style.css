@@ -488,6 +488,13 @@ body.topbar-mobile .top-bar {
   padding-top: 0;
 }
 
+/* Match Exhibitio content padding to WPBakery row gutters. */
+#primary.container-full:has(.entry-content > #wpb-content-root.wpb-content-wrapper),
+#primary.container:has(.entry-content > #wpb-content-root.wpb-content-wrapper),
+#primary.front-page-content > .container:has(> #wpb-content-root.wpb-content-wrapper) {
+    padding-inline: 15px;
+}
+
 
 /* ==========================================================
    EXHIBITIO — HEADER POSITIONING
