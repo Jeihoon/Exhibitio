@@ -1375,6 +1375,21 @@ body.admin-bar.has-sticky-header-enabled .site-header {
 
 }
 
+/* Prevent fallback site title overlap on narrow mobile screens. */
+@media (max-width: 540px) {
+    .header-grid:has(.site-title-text) {
+        grid-template-columns: 50px minmax(0, 1fr) 50px;
+    }
+
+    .header-grid:has(.site-title-text) > .header-right {
+        grid-column: 1 / -1;
+    }
+
+    .header-grid:has(.site-title-text) .header-logo {
+        text-align: center;
+    }
+}
+
 /* ============================
    NORMAL & MEGA DROPDOWNS (Unified Behavior)
 ============================ */
