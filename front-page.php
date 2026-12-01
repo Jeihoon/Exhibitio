@@ -88,6 +88,21 @@ get_header( null, $exhibitio_header_args );
 
             endwhile;
 
+			if ( is_home() ) :
+				the_posts_pagination(
+					array(
+						'prev_text'          => __( '« Previous', 'exhibitio' ),
+						'next_text'          => __( 'Next »', 'exhibitio' ),
+						'screen_reader_text' => __( 'Posts pagination', 'exhibitio' ),
+						'aria_label'         => __( 'Posts pagination', 'exhibitio' ),
+					)
+				);
+			endif;
+
+		elseif ( is_home() ) :
+			?>
+			<p><?php esc_html_e( 'No posts found.', 'exhibitio' ); ?></p>
+			<?php
         endif;
         ?>
 
