@@ -467,6 +467,7 @@ function render_hero_slider_box( $post ) {
         ); ?>
     </p>
 
+    <?php $rendered_slide_count = 0; ?>
     <div id="hero-slides-wrapper">
 
         <?php foreach ( $slides as $index => $slide ) : ?>
@@ -476,6 +477,7 @@ function render_hero_slider_box( $post ) {
                 continue;
             }
 
+            ++$rendered_slide_count;
             exhibitio_render_hero_slide_fields(
                 $index,
                 $slide
@@ -485,6 +487,8 @@ function render_hero_slider_box( $post ) {
         <?php endforeach; ?>
 
     </div>
+
+    <input type="hidden" id="hero-slide-count" name="hero_slide_count" value="<?php echo esc_attr( $rendered_slide_count ); ?>">
 
     <button
         type="button"
@@ -517,7 +521,10 @@ function render_hero_slider_box( $post ) {
 
         function renumberSlides() {
 
-            $wrapper.children('.hero-slide').each(function (index) {
+            const $slides = $wrapper.children('.hero-slide');
+            $('#hero-slide-count').val($slides.length);
+
+            $slides.each(function (index) {
 
                 const $slide = $(this);
 
@@ -776,111 +783,96 @@ function exhibitio_save_homepage_hero_slider( $post_id ) {
         return;
     }
 
-    // Remove all slides if the editor submitted none.
+    // The count follows the slide inputs so an incomplete submission cannot clear them.
+    $expected_count = $_POST['hero_slide_count'] ?? null;
+    $raw_slides     = array_key_exists( 'hero_slides', $_POST ) ? $_POST['hero_slides'] : array();
+
     if (
-        ! isset( $_POST['hero_slides'] ) ||
-        ! is_array( $_POST['hero_slides'] )
+        ! is_string( $expected_count ) ||
+        ! is_array( $raw_slides ) ||
+        (string) count( $raw_slides ) !== $expected_count
     ) {
+        return;
+    }
+
+    if ( array() === $raw_slides ) {
         delete_post_meta( $post_id, '_hero_slides' );
         return;
     }
 
-    $submitted_slides = wp_unslash(
-        $_POST['hero_slides']
+    $submitted_slides = wp_unslash( $raw_slides );
+    $clean_slides     = array();
+    $text_fields      = array( 'eyebrow', 'author_name', 'title', 'subtitle', 'button', 'button_secondary' );
+    $url_fields       = array( 'image', 'link', 'link_secondary' );
+    $required_fields  = array_merge(
+        $text_fields,
+        $url_fields,
+        array( 'excerpt', 'overlay', 'opacity', 'alignment', 'image_position', 'divider' )
     );
 
-    $clean_slides = array();
-
-    foreach ( $submitted_slides as $slide ) {
-
-        if ( ! is_array( $slide ) ) {
-            continue;
+    foreach ( $submitted_slides as $index => $slide ) {
+        if ( ! is_int( $index ) || $index < 0 || ! is_array( $slide ) ) {
+            return;
         }
 
-        $image = isset( $slide['image'] )
-            ? esc_url_raw( $slide['image'] )
-            : '';
-
-        $title = isset( $slide['title'] )
-            ? sanitize_text_field( $slide['title'] )
-            : '';
-
-        $subtitle = isset( $slide['subtitle'] )
-            ? sanitize_text_field( $slide['subtitle'] )
-            : '';
-
-        $excerpt = isset( $slide['excerpt'] )
-            ? wp_kses_post( $slide['excerpt'] )
-            : '';
-
-        $button = isset( $slide['button'] )
-            ? sanitize_text_field( $slide['button'] )
-            : '';
-
-        $link = isset( $slide['link'] )
-            ? esc_url_raw( $slide['link'] )
-            : '';
-
-        $overlay = sanitize_hex_color(
-            $slide['overlay'] ?? '#000000'
-        );
-
-        if ( ! $overlay ) {
-            $overlay = '#000000';
+        foreach ( $required_fields as $field ) {
+            if ( ! isset( $slide[ $field ] ) || ! is_string( $slide[ $field ] ) ) {
+                return;
+            }
         }
 
-        $opacity = isset( $slide['opacity'] )
-            ? (float) $slide['opacity']
-            : 0.5;
-
-        $opacity = max( 0, min( 1, $opacity ) );
-
-        // Ignore completely empty slides.
         if (
-            '' === $image &&
-            '' === trim( $title ) &&
-            '' === trim( $subtitle ) &&
-            '' === trim( $excerpt ) &&
-            '' === trim( isset( $slide['eyebrow'] ) ? (string) $slide['eyebrow'] : '' ) &&
-            '' === trim( isset( $slide['author_name'] ) ? (string) $slide['author_name'] : '' )
+            ! in_array( $slide['alignment'], array( 'left', 'center', 'right' ), true ) ||
+            ! in_array( $slide['image_position'], array( 'center', 'left', 'right', 'top', 'bottom' ), true ) ||
+            ! in_array( $slide['divider'], array( '0', '1' ), true ) ||
+            ( '' !== $slide['opacity'] && ! is_numeric( $slide['opacity'] ) )
         ) {
+            return;
+        }
+
+        $clean = array();
+        foreach ( $text_fields as $field ) {
+            $clean[ $field ] = sanitize_text_field( $slide[ $field ] );
+        }
+        foreach ( $url_fields as $field ) {
+            $url             = trim( $slide[ $field ] );
+            $clean[ $field ] = esc_url_raw( $url );
+            if ( '' !== $url && '' === $clean[ $field ] ) {
+                return;
+            }
+        }
+
+        $clean['excerpt'] = wp_kses_post( $slide['excerpt'] );
+        $clean['overlay'] = sanitize_hex_color( $slide['overlay'] );
+        if ( null === $clean['overlay'] ) {
+            return;
+        }
+        $clean['overlay']        = $clean['overlay'] ?: '#000000';
+        $clean['opacity']        = '' === $slide['opacity'] ? 0.5 : max( 0, min( 1, (float) $slide['opacity'] ) );
+        $clean['alignment']      = $slide['alignment'];
+        $clean['image_position'] = $slide['image_position'];
+        $clean['divider']        = (int) $slide['divider'];
+
+        // An unused row from Add Slide is allowed, but never clears existing slides.
+        if (
+            '' === $clean['image'] &&
+            '' === $clean['title'] &&
+            '' === $clean['subtitle'] &&
+            '' === trim( $clean['excerpt'] ) &&
+            '' === $clean['eyebrow'] &&
+            '' === $clean['author_name']
+        ) {
+            if ( '' !== $clean['button'] || '' !== $clean['link'] ||
+                '' !== $clean['button_secondary'] || '' !== $clean['link_secondary'] ) {
+                return;
+            }
             continue;
         }
 
-        $eyebrow = isset( $slide['eyebrow'] ) ? sanitize_text_field( $slide['eyebrow'] ) : '';
-        $author_name = isset( $slide['author_name'] ) ? sanitize_text_field( $slide['author_name'] ) : '';
-        $button_secondary = isset( $slide['button_secondary'] ) ? sanitize_text_field( $slide['button_secondary'] ) : '';
-        $link_secondary = isset( $slide['link_secondary'] ) ? esc_url_raw( $slide['link_secondary'] ) : '';
-        $alignment = isset( $slide['alignment'] ) && in_array( $slide['alignment'], array( 'left', 'center', 'right' ), true ) ? $slide['alignment'] : 'center';
-        $image_position = isset( $slide['image_position'] ) && in_array( $slide['image_position'], array( 'center', 'left', 'right', 'top', 'bottom' ), true ) ? $slide['image_position'] : 'center';
-        $divider = ! empty( $slide['divider'] ) ? 1 : 0;
-
-        $clean_slides[] = array(
-            'eyebrow' => $eyebrow,
-            'author_name' => $author_name,
-            'divider' => $divider,
-            'button_secondary' => $button_secondary,
-            'link_secondary' => $link_secondary,
-            'alignment' => $alignment,
-            'image_position' => $image_position,
-            'image'    => $image,
-            'title'    => $title,
-            'subtitle' => $subtitle,
-            'excerpt'  => $excerpt,
-            'button'   => $button,
-            'link'     => $link,
-            'overlay'  => $overlay,
-            'opacity'  => $opacity,
-        );
+        $clean_slides[] = $clean;
     }
 
-    if ( empty( $clean_slides ) ) {
-        delete_post_meta( $post_id, '_hero_slides' );
-    } else {
-        update_post_meta(
-            $post_id,
-            '_hero_slides',
-            $clean_slides
-        );
+    if ( array() !== $clean_slides ) {
+        update_post_meta( $post_id, '_hero_slides', wp_slash( $clean_slides ) );
     }
 }
