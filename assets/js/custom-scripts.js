@@ -24,7 +24,6 @@
     'use strict';
 
     const $doc = document;
-    const $html = document.documentElement;
 
     /* ======================================================
        GLOBAL HELPERS
@@ -54,63 +53,21 @@
        1. STICKY HEADER
     ====================================================== */
 
-    function initStickyHeader() {
+    function initStickyHeader(onStateChange) {
 
-        const header = qs('.site-header');
+        const header = qs('#site-header');
+        const anchor = qs('#exhibitio-sticky-anchor');
 
-        if (!header) {
+        if (!header || !anchor) {
             return;
         }
 
-        /*
-         * CSS must provide:
-         *
-         * body.has-sticky-header-enabled .site-header {
-         *     position: sticky;
-         *     top: 0;
-         *     z-index: 10000;
-         * }
-         */
-
         let ticking = false;
-
-        function getStickyThreshold() {
-
-            /*
-             * The top bar is outside the sticky header.
-             * Use the header's original document position.
-             */
-
-            const rect = header.getBoundingClientRect();
-
-            return Math.max(
-                0,
-                rect.top + window.scrollY
-            );
-        }
-
-        let stickyThreshold = getStickyThreshold();
+        let stickyInset = parseFloat(getComputedStyle(header).top) || 0;
 
         function updateStickyHeader() {
-
-            const scrollY =
-                window.scrollY ||
-                window.pageYOffset ||
-                0;
-
-            /*
-             * Account for the WordPress admin bar.
-             */
-
-            const adminBar = qs('#wpadminbar');
-
-            const adminBarHeight = adminBar
-                ? adminBar.getBoundingClientRect().height
-                : 0;
-
-            const active =
-                scrollY + adminBarHeight >
-                stickyThreshold + 1;
+            const active = anchor.getBoundingClientRect().top < stickyInset - 1;
+            const changed = header.classList.contains('is-sticky') !== active;
 
             header.classList.toggle(
                 'is-sticky',
@@ -127,6 +84,7 @@
                 active
             );
 
+            if (changed && onStateChange) onStateChange();
             ticking = false;
         }
 
@@ -144,16 +102,7 @@
         }
 
         function recalculateStickyHeader() {
-
-            /*
-             * Temporarily use the normal header position
-             * for accurate measurements.
-             *
-             * No positioning styles are changed.
-             */
-
-            stickyThreshold = getStickyThreshold();
-
+            stickyInset = parseFloat(getComputedStyle(header).top) || 0;
             requestStickyUpdate();
         }
 
@@ -185,6 +134,111 @@
 
     }
 
+    function initSkipLink() {
+        const link = qs('#site-header .skip-link[href="#primary"]');
+        const main = qs('#primary');
+
+        if (!link || !main) return;
+
+        on(link, 'click', event => {
+            if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+
+            const header = link.closest('#site-header');
+            const style = getComputedStyle(header);
+            if (style.position === 'sticky') {
+                const inset = parseFloat(style.top) || 0;
+                main.style.setProperty('--exhibitio-skip-offset', (header.offsetHeight + inset) + 'px');
+            }
+
+            if (!main.hasAttribute('tabindex')) {
+                main.setAttribute('tabindex', '-1');
+                on(main, 'blur', () => main.removeAttribute('tabindex'), { once: true });
+            }
+            main.focus({ preventScroll: true });
+        });
+    }
+
+    function initTransparentHeader() {
+        const header = qs('#site-header.has-transparent-hero');
+        const hero = qs('#primary.front-page-content > .hero-slider');
+        if (!header || !hero || typeof ResizeObserver !== 'function') return;
+
+        const content = qsa('.exhibitio-author-hero__content', hero);
+        const pagination = qs('.swiper-pagination', hero);
+        let frame = null;
+        let viewport = '';
+        let blocked = '';
+        let reserve = 0;
+        let clearance = 0;
+        let overlap = 0;
+
+        function reset() {
+            header.classList.remove('is-transparent');
+            hero.classList.remove('has-header-overlay');
+            reserve = clearance = overlap = 0;
+        }
+
+        function update() {
+            if (frame !== null) window.cancelAnimationFrame(frame);
+            frame = null;
+            const size = window.innerWidth + 'x' + window.innerHeight;
+            const baseHeight = hero.getBoundingClientRect().height - reserve;
+            const slideHeight = content.reduce((height, element) =>
+                Math.max(height, element.offsetHeight, element.scrollHeight), 0);
+            const paginationHeight = pagination && pagination.offsetHeight
+                ? pagination.offsetHeight + (parseFloat(getComputedStyle(pagination).bottom) || 0)
+                : 0;
+            const needed = slideHeight + 2 * paginationHeight;
+            const signature = [size, baseHeight, needed].join(':');
+            if (signature === blocked) return;
+
+            const normalHeight = header.getBoundingClientRect().height;
+            if (!Number.isFinite(normalHeight) || normalHeight <= 0 || baseHeight <= 0 || baseHeight < needed) {
+                reset();
+                blocked = signature;
+                return;
+            }
+
+            // Retain the original lower edge and content clearance during sticky logo swaps.
+            const nextReserve = viewport === size && reserve ? reserve : normalHeight;
+            let nextOverlap = normalHeight;
+            if (!header.classList.contains('is-transparent')) {
+                header.classList.add('is-transparent');
+                nextOverlap = header.getBoundingClientRect().height;
+            }
+            const nextClearance = header.classList.contains('is-sticky') && viewport === size && clearance
+                ? clearance
+                : Math.max(nextReserve, nextOverlap);
+
+            if (!Number.isFinite(nextOverlap) || nextOverlap <= 0 || nextOverlap >= window.innerHeight ||
+                baseHeight + nextReserve - nextClearance < needed) {
+                reset();
+                blocked = signature;
+                return;
+            }
+
+            if (nextOverlap !== overlap || nextReserve !== reserve || nextClearance !== clearance) {
+                hero.style.setProperty('--exhibitio-header-overlap', nextOverlap + 'px');
+                hero.style.setProperty('--exhibitio-hero-reserve', nextReserve + 'px');
+                hero.style.setProperty('--exhibitio-hero-clearance', nextClearance + 'px');
+                overlap = nextOverlap;
+                reserve = nextReserve;
+                clearance = nextClearance;
+            }
+            hero.classList.add('has-header-overlay');
+            viewport = size;
+            blocked = '';
+        }
+
+        const observer = new ResizeObserver(() => {
+            if (frame === null) frame = window.requestAnimationFrame(update);
+        });
+        [header, hero, ...content].forEach(element => observer.observe(element));
+        if (pagination) observer.observe(pagination);
+        update();
+        return update;
+    }
+
     /* ======================================================
        2. SEARCH DROPDOWN
     ====================================================== */
@@ -205,24 +259,8 @@
             )
             : null;
 
-        const header = qs('#site-header');
-
         if (!searchToggle || !searchDropdown) {
             return;
-        }
-
-        function updateSearchHeight() {
-
-            const topbar = qs('.top-bar');
-
-            const offset =
-                (topbar ? topbar.offsetHeight : 0) +
-                (header ? header.offsetHeight : 0);
-
-            $html.style.setProperty(
-                '--search-drop-height',
-                offset + 'px'
-            );
         }
 
         function setSearchState(open, restoreFocus = false) {
@@ -230,6 +268,8 @@
             if (!open && restoreFocus) {
                 searchToggle.focus({ preventScroll: true });
             }
+
+            searchDropdown.inert = !open;
 
             searchDropdown.classList.toggle(
                 'show',
@@ -249,16 +289,12 @@
             if (open) {
 
                 searchDropdown.dispatchEvent(new CustomEvent('exhibitio:search-opening', { bubbles: true }));
-                updateSearchHeight();
-
                 if (searchInput) {
                     searchInput.focus();
                 }
 
             }
         }
-
-        updateSearchHeight();
 
         /* Toggle search */
         on(searchToggle, 'click', function () {
@@ -290,19 +326,6 @@
             }
 
         });
-
-        /* Update search positioning */
-        on(
-            window,
-            'resize',
-            updateSearchHeight
-        );
-
-        on(
-            window,
-            'load',
-            updateSearchHeight
-        );
 
     }
 
@@ -552,6 +575,8 @@
 
     function initExhibitio() {
 
+        initSkipLink();
+
         /* Search */
         initSearchDropdown();
 
@@ -564,14 +589,20 @@
         /* Escape key */
         initEscapeKeyListener();
 
+        let updateTransparentHeader;
+
         /* Sticky header enabled in Customizer */
         if (
             document.body.classList.contains(
                 'has-sticky-header-enabled'
             )
         ) {
-            initStickyHeader();
+            initStickyHeader(() => {
+                if (updateTransparentHeader) updateTransparentHeader();
+            });
         }
+
+        updateTransparentHeader = initTransparentHeader();
 
     }
 

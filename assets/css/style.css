@@ -532,6 +532,15 @@ body.topbar-mobile .top-bar {
  * JavaScript only adds .is-sticky for visual changes.
  */
 
+#exhibitio-sticky-anchor {
+  display: block;
+  height: 0;
+}
+
+#primary {
+  scroll-margin-top: var(--exhibitio-skip-offset, 0px);
+}
+
 body.has-sticky-header-enabled .site-header {
   position: sticky;
   top: 0;
@@ -542,11 +551,39 @@ body.has-sticky-header-enabled .site-header {
    TRANSPARENT HEADER
 ============================ */
 
-/* Transparent before scrolling */
-.site-header.is-transparent:not(.is-sticky) {
-  background-color: transparent;
+/* Maintain contrast over both light and dark artwork. */
+.site-header.has-transparent-hero.is-transparent:not(.is-sticky) {
+  background-color: rgb(0 0 0 / 60%);
   color: #ffffff;
   border-bottom-color: transparent;
+}
+
+.site-header.has-transparent-hero.is-transparent:not(.is-sticky) :is(
+  .header-center .menu > li > a,
+  .header-center .menu > li > .mega-toggle,
+  .header-search-toggle,
+  .site-title-text
+) {
+  color: #fff;
+}
+
+.site-header.has-transparent-hero.is-transparent:not(.is-sticky) .offcanvas-toggle .burger-bar {
+  background-color: #fff;
+}
+
+.site-header.has-transparent-hero.is-transparent:not(.is-sticky) .header-logo > .logo-default {
+  background-color: #f4f1eb;
+}
+
+.site-header.has-transparent-hero.is-transparent:not(.is-sticky) :is(
+  .header-logo,
+  .offcanvas-toggle,
+  .header-search-toggle,
+  .menu-button-link,
+  .header-center .menu > li > a,
+  .header-center .menu > li > .mega-toggle
+):focus-visible {
+  outline-color: #fff;
 }
 
 /* ============================
@@ -703,22 +740,14 @@ body.admin-bar.has-sticky-header-enabled .site-header {
   display: inline-block;
 }
 
-/* Transparent logo */
-.site-header.is-transparent:not(.is-sticky) .logo-default {
+/* Switch branding only when the requested state has an image. */
+.site-header.is-transparent:not(.is-sticky).has-transparent-logo .header-logo > :is(.logo-default, .site-title-text),
+.site-header.is-sticky.has-sticky-logo .header-logo > :is(.logo-default, .site-title-text) {
   display: none;
 }
 
-.site-header.is-transparent:not(.is-sticky) .logo-transparent {
-  display: inline-block;
-}
-
-/* Sticky logo */
-.site-header.is-sticky .logo-default,
-.site-header.is-sticky .logo-transparent {
-  display: none;
-}
-
-.site-header.is-sticky .logo-sticky {
+.site-header.is-transparent:not(.is-sticky).has-transparent-logo .logo-transparent,
+.site-header.is-sticky.has-sticky-logo .logo-sticky {
   display: inline-block;
 }
 
@@ -906,26 +935,25 @@ body.admin-bar.has-sticky-header-enabled .site-header {
 }
 
 /* ============================
-   SEARCH DROPDOWN BELOW TOP BAR
+   SEARCH DROPDOWN BELOW THE HEADER
 ============================ */
 .search-bar-dropdown {
   position: absolute;
-  top: 30px; /* ⬅️ sits below the top bar */
+  top: 100%;
   left: 0;
   right: 0;
   background: #000;
   padding: 20px 30px;
-  z-index: calc(var(--z-header) - 1); /* ⬅️ behind header */
-  transform: translateY(-100%);
+  z-index: 1;
+  transform: translateY(-8px);
   opacity: 0;
   pointer-events: none;
   transition: transform 0.45s ease, opacity 0.4s ease;
   box-shadow: 0 30px 50px rgba(0, 0, 0, 0.3);
 }
 
-/* Slide down to reveal below header */
 .search-bar-dropdown.show {
-  transform: translateY(var(--search-drop-height));
+  transform: translateY(0);
   opacity: 1;
   pointer-events: auto;
 }
@@ -1373,20 +1401,38 @@ body.admin-bar.has-sticky-header-enabled .site-header {
         width: auto;
     }
 
+
+    .header-center .site-branding,
+    .header-center .header-logo {
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    .header-center .header-logo {
+        text-align: center;
+    }
+
+    .header-center .site-branding .logo-img {
+        max-width: min(100%, var(--logo-w, 160px));
+    }
+
+    .site-header:where(:has(.logo-default), .is-sticky.has-sticky-logo, .is-transparent:not(.is-sticky).has-transparent-logo) .header-center .site-branding {
+        padding-inline: min(var(--logo-pad-x, 0px), max(0px, calc((100% - min(var(--logo-w, 160px), 120px)) / 2)));
+    }
 }
 
-/* Prevent fallback site title overlap on narrow mobile screens. */
+/* Keep title and image branding in the same narrow header grid. */
 @media (max-width: 540px) {
-    .header-grid:has(.site-title-text) {
+    .header-grid {
         grid-template-columns: 50px minmax(0, 1fr) 50px;
     }
 
-    .header-grid:has(.site-title-text) > .header-right {
+    .header-grid > .header-right:has(.menu-button-link, .header-search-toggle) {
         grid-column: 1 / -1;
     }
 
-    .header-grid:has(.site-title-text) .header-logo {
-        text-align: center;
+    .header-grid .site-branding {
+        min-height: calc(80px + 2 * var(--logo-pad-y, 0px));
     }
 }
 

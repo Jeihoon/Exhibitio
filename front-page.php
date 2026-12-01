@@ -20,7 +20,31 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-get_header();
+$exhibitio_hero_markup   = null;
+$exhibitio_hero_rendered = false;
+$exhibitio_header_args   = array();
+
+if ( is_front_page() && 'page' === get_option( 'show_on_front' ) &&
+	wp_validate_boolean( get_theme_mod( 'exhibitio_transparent_header', false ) )
+) {
+	ob_start();
+	try {
+		get_template_part(
+			'inc/blocks/hero-slider/render',
+			null,
+			array(
+				'exhibitio_on_hero_rendered' => static function () use ( &$exhibitio_hero_rendered ) {
+					$exhibitio_hero_rendered = true;
+				},
+			)
+		);
+	} finally {
+		$exhibitio_hero_markup = ob_get_clean();
+	}
+	$exhibitio_header_args['exhibitio_transparent_hero'] = $exhibitio_hero_rendered;
+}
+
+get_header( null, $exhibitio_header_args );
 ?>
 
 <main id="primary" class="site-main front-page-content">
@@ -31,7 +55,10 @@ get_header();
      * FULL-WIDTH HERO SLIDER
      * ======================================================
      */
-    if ( is_front_page() ) {
+	if ( null !== $exhibitio_hero_markup ) {
+		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- The hero template escapes its markup at render time.
+		echo $exhibitio_hero_markup;
+    } elseif ( is_front_page() ) {
         get_template_part(
             'inc/blocks/hero-slider/render'
         );

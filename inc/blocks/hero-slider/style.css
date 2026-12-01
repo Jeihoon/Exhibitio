@@ -95,6 +95,16 @@
   background-repeat: no-repeat;
 }
 
+.front-page-content > .hero-slider.has-header-overlay {
+  margin-block-start: calc(-1 * var(--exhibitio-header-overlap));
+  height: calc(var(--hero-height) + var(--exhibitio-hero-reserve));
+  --swiper-navigation-top-offset: calc(50% + var(--exhibitio-hero-clearance) / 2);
+}
+
+.hero-slider.has-header-overlay .swiper-slide {
+  padding-block-start: var(--exhibitio-hero-clearance);
+}
+
 /* ==========================================================
    3. BACKGROUND POSITIONING
 ========================================================== */

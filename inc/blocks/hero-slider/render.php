@@ -17,33 +17,63 @@ if ( ! $page_id || 'page' !== get_post_type( $page_id ) ) { return; }
 $stored_slides = get_post_meta( $page_id, '_hero_slides', true );
 if ( ! is_array( $stored_slides ) ) { return; }
 
-$slides = array_values( array_filter( $stored_slides, static function ( $slide ) {
-    if ( ! is_array( $slide ) ) { return false; }
-    foreach ( array( 'image', 'eyebrow', 'author_name', 'title', 'subtitle', 'excerpt' ) as $key ) {
-        if ( ! empty( $slide[ $key ] ) ) { return true; }
-    }
-    return false;
-} ) );
-if ( ! $slides ) { return; }
+$exhibitio_slides = array();
+foreach ( $stored_slides as $exhibitio_slide ) {
+	if ( ! is_array( $exhibitio_slide ) ) {
+		continue;
+	}
+
+	$exhibitio_has_content = false;
+	foreach ( array( 'eyebrow', 'author_name', 'title', 'subtitle', 'excerpt' ) as $exhibitio_key ) {
+		$exhibitio_value                   = $exhibitio_slide[ $exhibitio_key ] ?? '';
+		$exhibitio_slide[ $exhibitio_key ] = is_scalar( $exhibitio_value ) ? trim( (string) $exhibitio_value ) : '';
+		if ( 'excerpt' !== $exhibitio_key && $exhibitio_slide[ $exhibitio_key ] ) {
+			$exhibitio_has_content = true;
+		}
+	}
+
+	$exhibitio_image = $exhibitio_slide['image'] ?? '';
+	$exhibitio_slide['image'] = is_string( $exhibitio_image ) ? esc_url( trim( $exhibitio_image ) ) : '';
+	if ( '#' === substr( $exhibitio_slide['image'], 0, 1 ) ) {
+		$exhibitio_slide['image'] = '';
+	}
+
+	$exhibitio_excerpt = wp_kses_post( $exhibitio_slide['excerpt'] );
+	if ( $exhibitio_has_content || $exhibitio_slide['image'] || trim( wp_strip_all_tags( $exhibitio_excerpt ) ) ) {
+		$exhibitio_slides[] = $exhibitio_slide;
+	} elseif ( '' !== $exhibitio_excerpt ) {
+		// Formatted excerpts can contain media without any text.
+		$exhibitio_excerpt_tags = new WP_HTML_Tag_Processor( $exhibitio_excerpt );
+		while ( $exhibitio_excerpt_tags->next_tag() ) {
+			if ( in_array( $exhibitio_excerpt_tags->get_tag(), array( 'IMG', 'VIDEO', 'AUDIO', 'SOURCE' ), true ) &&
+				$exhibitio_excerpt_tags->get_attribute( 'src' )
+			) {
+				$exhibitio_slides[] = $exhibitio_slide;
+				break;
+			}
+		}
+	}
+}
+if ( ! $exhibitio_slides ) { return; }
 $exhibitio_slider_rendered = true;
 $slider_id = wp_unique_id( 'exhibitio-hero-' );
 ?>
 <section id="<?php echo esc_attr( $slider_id ); ?>" class="hero-slider exhibitio-author-hero swiper" aria-label="<?php esc_attr_e( 'Homepage Hero Slider', 'exhibitio' ); ?>">
     <div class="swiper-wrapper">
-        <?php foreach ( $slides as $slide ) :
+        <?php foreach ( $exhibitio_slides as $slide ) :
             $image = ! empty( $slide['image'] ) ? esc_url( $slide['image'] ) : '';
-            $overlay = sanitize_hex_color( $slide['overlay'] ?? '#000000' ) ?: '#000000';
-            $opacity = max( 0, min( 1, isset( $slide['opacity'] ) ? (float) $slide['opacity'] : 0.35 ) );
-            $eyebrow = isset( $slide['eyebrow'] ) ? trim( (string) $slide['eyebrow'] ) : '';
-            $author_name = isset( $slide['author_name'] ) ? trim( (string) $slide['author_name'] ) : '';
-            $title = isset( $slide['title'] ) ? trim( (string) $slide['title'] ) : '';
-            $subtitle = isset( $slide['subtitle'] ) ? trim( (string) $slide['subtitle'] ) : '';
-            $excerpt = isset( $slide['excerpt'] ) ? trim( (string) $slide['excerpt'] ) : '';
-            $button = isset( $slide['button'] ) ? trim( (string) $slide['button'] ) : '';
-            $link = isset( $slide['link'] ) ? trim( (string) $slide['link'] ) : '';
-            $button_secondary = isset( $slide['button_secondary'] ) ? trim( (string) $slide['button_secondary'] ) : '';
-            $link_secondary = isset( $slide['link_secondary'] ) ? trim( (string) $slide['link_secondary'] ) : '';
-            $divider = array_key_exists( 'divider', $slide ) ? ! empty( $slide['divider'] ) : true;
+            $overlay = ( is_string( $slide['overlay'] ?? null ) ? sanitize_hex_color( $slide['overlay'] ) : '' ) ?: '#000000';
+            $opacity = max( 0, min( 1, is_numeric( $slide['opacity'] ?? null ) ? (float) $slide['opacity'] : 0.35 ) );
+            $eyebrow = $slide['eyebrow'];
+            $author_name = $slide['author_name'];
+            $title = $slide['title'];
+            $subtitle = $slide['subtitle'];
+            $excerpt = $slide['excerpt'];
+            $button = is_scalar( $slide['button'] ?? null ) ? trim( (string) $slide['button'] ) : '';
+            $link = is_string( $slide['link'] ?? null ) ? esc_url( trim( $slide['link'] ) ) : '';
+            $button_secondary = is_scalar( $slide['button_secondary'] ?? null ) ? trim( (string) $slide['button_secondary'] ) : '';
+            $link_secondary = is_string( $slide['link_secondary'] ?? null ) ? esc_url( trim( $slide['link_secondary'] ) ) : '';
+            $divider          = ! array_key_exists( 'divider', $slide ) || ( is_scalar( $slide['divider'] ) && ! empty( $slide['divider'] ) );
             $alignment = isset( $slide['alignment'] ) && in_array( $slide['alignment'], array( 'left', 'center', 'right' ), true ) ? $slide['alignment'] : 'center';
             $position = isset( $slide['image_position'] ) && in_array( $slide['image_position'], array( 'center', 'left', 'right', 'top', 'bottom' ), true ) ? $slide['image_position'] : 'center';
         ?>
@@ -68,9 +98,13 @@ $slider_id = wp_unique_id( 'exhibitio-hero-' );
         </div>
         <?php endforeach; ?>
     </div>
-    <?php if ( count( $slides ) > 1 ) : ?>
+    <?php if ( count( $exhibitio_slides ) > 1 ) : ?>
         <div class="swiper-pagination"></div>
         <div class="swiper-button-prev" aria-label="<?php esc_attr_e( 'Previous slide', 'exhibitio' ); ?>"></div>
         <div class="swiper-button-next" aria-label="<?php esc_attr_e( 'Next slide', 'exhibitio' ); ?>"></div>
     <?php endif; ?>
 </section>
+<?php
+if ( is_callable( $args['exhibitio_on_hero_rendered'] ?? null ) ) {
+	$args['exhibitio_on_hero_rendered']();
+}

@@ -49,22 +49,56 @@ $ticket_text = get_theme_mod(
  * ==========================================================
  */
 
-$logo_default_id = (int) get_theme_mod(
-    'exhibitio_logo_default',
-    0
+$alt_text              = get_bloginfo( 'name' );
+$exhibitio_logo_markup = array(
+	'img' => array_fill_keys(
+		array( 'alt', 'class', 'decoding', 'fetchpriority', 'height', 'loading', 'sizes', 'src', 'srcset', 'width' ),
+		true
+	),
 );
+$exhibitio_render_logo = static function ( $setting, $state, $attributes = array() ) use ( $alt_text ) {
+	$id = (int) get_theme_mod( $setting, 0 );
+	if ( $id <= 0 || ! wp_attachment_is_image( $id ) ) {
+		return '';
+	}
 
-$logo_sticky_id = (int) get_theme_mod(
-    'exhibitio_logo_sticky',
-    0
-);
+	$image = wp_get_attachment_image(
+		$id,
+		'full',
+		false,
+		array_merge(
+			array(
+				'class' => 'logo-img logo-' . $state,
+				'alt'   => $alt_text,
+			),
+			'custom_logo' === $setting ? array() : array(
+				'decoding' => 'async',
+				'loading'  => 'lazy',
+				'sizes'    => '(max-width: 768px) 180px, 240px',
+			),
+			$attributes
+		)
+	);
 
-$logo_transparent_id = (int) get_theme_mod(
-    'exhibitio_logo_transparent',
-    0
-);
+	return is_string( $image ) ? trim( $image ) : '';
+};
 
-$alt_text = get_bloginfo( 'name' );
+$exhibitio_logo_default = $exhibitio_render_logo( 'exhibitio_logo_default', 'default', array( 'loading' => 'eager' ) );
+if ( '' === $exhibitio_logo_default ) {
+	$exhibitio_logo_default = $exhibitio_render_logo( 'custom_logo', 'default', array( 'loading' => 'eager' ) );
+}
+$exhibitio_logo_sticky      = $exhibitio_render_logo( 'exhibitio_logo_sticky', 'sticky' );
+$exhibitio_logo_transparent = $exhibitio_render_logo( 'exhibitio_logo_transparent', 'transparent', array( 'fetchpriority' => 'low' ) );
+$exhibitio_header_classes   = array( 'site-header' );
+if ( ! empty( $args['exhibitio_transparent_hero'] ) ) {
+	$exhibitio_header_classes[] = 'has-transparent-hero';
+}
+if ( '' !== $exhibitio_logo_sticky ) {
+	$exhibitio_header_classes[] = 'has-sticky-logo';
+}
+if ( '' !== $exhibitio_logo_transparent ) {
+	$exhibitio_header_classes[] = 'has-transparent-logo';
+}
 
 ?>
 
@@ -83,54 +117,16 @@ get_template_part(
 ?>
 
 
-<?php if ( $show_search ) : ?>
-
-    <!-- ==================================================
-         SEARCH DROPDOWN
-         ==================================================
-         Appears behind header and slides down.
-    ================================================== -->
-
-    <div
-        id="searchBarDropdown"
-        class="search-bar-dropdown"
-        aria-hidden="true"
-    >
-
-        <div class="container">
-
-            <form
-                role="search"
-                method="get"
-                action="<?php echo esc_url( home_url( '/' ) ); ?>"
-            >
-
-                <input
-                    type="search"
-                    name="s"
-                    placeholder="<?php esc_attr_e( 'Search...', 'exhibitio' ); ?>"
-                    aria-label="<?php esc_attr_e( 'Search...', 'exhibitio' ); ?>"
-                />
-
-                <button type="submit">
-                    <?php esc_html_e( 'Search', 'exhibitio' ); ?>
-                </button>
-
-            </form>
-
-        </div>
-
-    </div>
-
+<?php if ( get_theme_mod( 'exhibitio_sticky_header', false ) ) : ?>
+	<span id="exhibitio-sticky-anchor" aria-hidden="true"></span>
 <?php endif; ?>
-
 
 <!-- ======================================================
      MAIN HEADER
 ====================================================== -->
 
 <header
-    class="site-header"
+    class="<?php echo esc_attr( implode( ' ', $exhibitio_header_classes ) ); ?>"
     role="banner"
     id="site-header"
 >
@@ -138,7 +134,7 @@ get_template_part(
     <!-- Skip Link -->
     <a
         class="skip-link screen-reader-text"
-        href="#site-content"
+        href="#primary"
     >
         <?php
         esc_html_e(
@@ -221,103 +217,15 @@ get_template_part(
                     aria-label="<?php echo esc_attr( $alt_text ); ?>"
                 >
 
-                    <?php
-
-                    /**
-                     * TRANSPARENT LOGO
-                     */
-
-                    if ( $logo_transparent_id ) {
-
-                        echo wp_get_attachment_image(
-                            $logo_transparent_id,
-                            'full',
-                            false,
-                            array(
-                                'class'         => 'logo-img logo-transparent',
-                                'alt'           => $alt_text,
-                                'decoding'      => 'async',
-                                'loading'       => 'lazy',
-                                'sizes'         => '(max-width: 768px) 180px, 240px',
-                                'fetchpriority' => 'low',
-                            )
-                        );
-                    }
-
-
-                    /**
-                     * STICKY LOGO
-                     */
-
-                    if ( $logo_sticky_id ) {
-
-                        echo wp_get_attachment_image(
-                            $logo_sticky_id,
-                            'full',
-                            false,
-                            array(
-                                'class'    => 'logo-img logo-sticky',
-                                'alt'      => $alt_text,
-                                'decoding' => 'async',
-                                'loading'  => 'lazy',
-                                'sizes'    => '(max-width: 768px) 180px, 240px',
-                            )
-                        );
-                    }
-
-
-                    /**
-                     * DEFAULT LOGO
-                     */
-
-                    if ( $logo_default_id ) {
-
-                        echo wp_get_attachment_image(
-                            $logo_default_id,
-                            'full',
-                            false,
-                            array(
-                                'class'    => 'logo-img logo-default',
-                                'alt'      => $alt_text,
-                                'decoding' => 'async',
-                                'loading'  => 'eager',
-                                'sizes'    => '(max-width: 768px) 180px, 240px',
-                            )
-                        );
-
-                    } elseif ( has_custom_logo() ) {
-
-                        /**
-                         * WordPress custom logo fallback.
-                         */
-
-                        $custom_logo_id = (int) get_theme_mod(
-                            'custom_logo'
-                        );
-
-                        echo wp_get_attachment_image(
-                            $custom_logo_id,
-                            'full',
-                            false,
-                            array(
-                                'class'   => 'logo-img logo-default',
-                                'alt'     => $alt_text,
-                                'loading' => 'eager',
-                            )
-                        );
-
-                    } else {
-
-                        /**
-                         * Site title fallback.
-                         */
-
-                        echo '<span class="site-title site-title-text">'
-                            . esc_html( $alt_text )
-                            . '</span>';
-                    }
-
-                    ?>
+					<?php
+					echo wp_kses( $exhibitio_logo_transparent, $exhibitio_logo_markup );
+					echo wp_kses( $exhibitio_logo_sticky, $exhibitio_logo_markup );
+					if ( '' !== $exhibitio_logo_default ) {
+						echo wp_kses( $exhibitio_logo_default, $exhibitio_logo_markup );
+					} else {
+						echo '<span class="site-title site-title-text">' . esc_html( $alt_text ) . '</span>';
+					}
+					?>
 
                 </a>
 
@@ -410,5 +318,41 @@ get_template_part(
     </div><!-- .container.header-grid -->
 
 
+
+<?php if ( $show_search ) : ?>
+
+    <div
+        id="searchBarDropdown"
+        class="search-bar-dropdown"
+        aria-hidden="true"
+        inert
+    >
+
+        <div class="container">
+
+            <form
+                role="search"
+                method="get"
+                action="<?php echo esc_url( home_url( '/' ) ); ?>"
+            >
+
+                <input
+                    type="search"
+                    name="s"
+                    placeholder="<?php esc_attr_e( 'Search...', 'exhibitio' ); ?>"
+                    aria-label="<?php esc_attr_e( 'Search...', 'exhibitio' ); ?>"
+                />
+
+                <button type="submit">
+                    <?php esc_html_e( 'Search', 'exhibitio' ); ?>
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+<?php endif; ?>
 
 </header><!-- .site-header -->

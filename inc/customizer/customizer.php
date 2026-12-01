@@ -167,6 +167,25 @@ add_action( 'customize_register', function ( $wp_customize ) {
         'description' => __( 'Keeps the header fixed to the top when scrolling.', 'exhibitio' ),
     ] );
 
+	$wp_customize->add_setting(
+		'exhibitio_transparent_header',
+		array(
+			'type'              => 'theme_mod',
+			'default'           => false,
+			'sanitize_callback' => 'wp_validate_boolean',
+			'transport'         => 'refresh',
+		)
+	);
+	$wp_customize->add_control(
+		'exhibitio_transparent_header',
+		array(
+			'type'        => 'checkbox',
+			'section'     => 'exhibitio_header',
+			'label'       => __( 'Enable transparent homepage header', 'exhibitio' ),
+			'description' => __( 'Overlays the header on the homepage hero when the slider has valid content.', 'exhibitio' ),
+		)
+	);
+
     // Logo settings
     $logos = [
         'default'     => __( 'Default Logo', 'exhibitio' ),
