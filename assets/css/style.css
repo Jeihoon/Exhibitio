@@ -488,6 +488,11 @@ body.topbar-mobile .top-bar {
   padding-top: 0;
 }
 
+/* Offset Bootstrap row margins where the blog container nears the viewport edges. */
+#primary.with-sidebar:is(.blog-page, .single-post-page) > .container {
+  padding-inline: clamp(10px, calc(615px - 50%), 15px);
+}
+
 /* Match Exhibitio content padding to WPBakery row gutters. */
 #primary.container-full:has(.entry-content > #wpb-content-root.wpb-content-wrapper),
 #primary.container:has(.entry-content > #wpb-content-root.wpb-content-wrapper),
