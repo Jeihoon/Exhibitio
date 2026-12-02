@@ -1351,7 +1351,7 @@ body.admin-bar.has-sticky-header-enabled .site-header {
    EXHIBITIO — RESPONSIVE HEADER
 ========================================================== */
 
-@media (max-width: 1024px) {
+@media (max-width: 1160px) {
 
     /* Hide desktop navigation only */
     .header-center .nav-left,
@@ -3391,7 +3391,7 @@ html body #exhibitio-offcanvas.offcanvas-panel {
    MOBILE HEADER
 ============================ */
 
-@media (max-width: 1024px) {
+@media (max-width: 1160px) {
 
     /* Keep hamburger button accessible */
     #site-header .offcanvas-toggle {

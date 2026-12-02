@@ -455,7 +455,7 @@
     ====================================================== */
 
     function initMegaMenu() {
-        const mobile = window.matchMedia('(max-width: 1024px)');
+        const mobile = window.matchMedia('(max-width: 1160px)');
         const entries = qsa('.site-header .menu > li.has-mega').flatMap(item => {
             const toggle = item.querySelector(':scope > .mega-toggle');
             const panel = toggle && document.getElementById(toggle.getAttribute('aria-controls'));
