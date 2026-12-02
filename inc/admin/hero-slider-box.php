@@ -221,12 +221,12 @@ function exhibitio_render_hero_slide_fields( $index, $slide = array() ) {
             </button>
         </p>
 
-        <!-- Editorial content for the fantasy-author hero layout -->
+        <!-- Optional introductory text and featured name. -->
         <p><label><strong><?php esc_html_e( 'Introductory Text / Eyebrow', 'exhibitio' ); ?></strong>
-            <input type="text" class="widefat" name="<?php echo esc_attr( $prefix . '[eyebrow]' ); ?>" value="<?php echo esc_attr( $eyebrow ); ?>" placeholder="Optional introductory text">
+            <input type="text" class="widefat" name="<?php echo esc_attr( $prefix . '[eyebrow]' ); ?>" value="<?php echo esc_attr( $eyebrow ); ?>" placeholder="<?php esc_attr_e( 'Optional introductory text', 'exhibitio' ); ?>">
         </label></p>
-        <p><label><strong><?php esc_html_e( 'Author Name', 'exhibitio' ); ?></strong>
-            <input type="text" class="widefat" name="<?php echo esc_attr( $prefix . '[author_name]' ); ?>" value="<?php echo esc_attr( $author_name ); ?>" placeholder="Optional featured name or label">
+        <p><label><strong><?php esc_html_e( 'Featured Name / Label', 'exhibitio' ); ?></strong>
+            <input type="text" class="widefat" name="<?php echo esc_attr( $prefix . '[author_name]' ); ?>" value="<?php echo esc_attr( $author_name ); ?>" placeholder="<?php esc_attr_e( 'Optional featured name or label', 'exhibitio' ); ?>">
         </label></p>
         <p><label><input type="hidden" name="<?php echo esc_attr( $prefix . '[divider]' ); ?>" value="0">
             <input type="checkbox" name="<?php echo esc_attr( $prefix . '[divider]' ); ?>" value="1" <?php checked( $divider ); ?>>
@@ -300,7 +300,7 @@ function exhibitio_render_hero_slide_fields( $index, $slide = array() ) {
 
         <!-- Secondary call-to-action -->
         <p><label><strong><?php esc_html_e( 'Second Button Text', 'exhibitio' ); ?></strong>
-            <input type="text" class="widefat" name="<?php echo esc_attr( $prefix . '[button_secondary]' ); ?>" value="<?php echo esc_attr( $button_secondary ); ?>" placeholder="Learn more">
+            <input type="text" class="widefat" name="<?php echo esc_attr( $prefix . '[button_secondary]' ); ?>" value="<?php echo esc_attr( $button_secondary ); ?>" placeholder="<?php esc_attr_e( 'Learn more', 'exhibitio' ); ?>">
         </label></p>
         <p><label><strong><?php esc_html_e( 'Second Button Link', 'exhibitio' ); ?></strong>
             <input type="url" class="widefat" name="<?php echo esc_attr( $prefix . '[link_secondary]' ); ?>" value="<?php echo esc_attr( $link_secondary ); ?>" placeholder="https://example.com/about/">
@@ -499,7 +499,7 @@ function render_hero_slider_box( $post ) {
 
     <!-- Hidden template used when adding new slides -->
     <script type="text/html" id="exhibitio-hero-slide-template">
-        <?php exhibitio_render_hero_slide_fields( 999999, array() ); ?>
+        <?php exhibitio_render_hero_slide_fields( 999999, array( 'divider' => 0 ) ); ?>
     </script>
 
     <script>
