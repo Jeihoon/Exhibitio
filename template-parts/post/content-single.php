@@ -161,33 +161,37 @@ if ( ! defined( 'ABSPATH' ) ) {
          POST NAVIGATION — PREVIOUS / NEXT
     ================================================== -->
 
-    <nav class="post-navigation container">
+    <?php
+    $previous_link = get_previous_post_link(
+        '<span class="nav-label">&laquo; '
+        . __( 'Previous', 'exhibitio' )
+        . '</span><h3 class="nav-title">%link</h3>'
+    );
 
-        <div class="nav-links">
+    $next_link = get_next_post_link(
+        '<span class="nav-label">'
+        . __( 'Next', 'exhibitio' )
+        . ' &raquo;</span><h3 class="nav-title">%link</h3>'
+    );
+    ?>
 
-            <div class="nav-previous">
+    <?php if ( $previous_link || $next_link ) : ?>
+        <nav class="post-navigation container" aria-label="<?php esc_attr_e( 'Post navigation', 'exhibitio' ); ?>">
+            <div class="nav-links">
+                <?php if ( $previous_link ) : ?>
+                    <div class="nav-previous">
+                        <?php echo wp_kses_post( $previous_link ); ?>
+                    </div>
+                <?php endif; ?>
 
-                <?php previous_post_link(
-                    '<span class="nav-label">&laquo; '
-                    . __( 'Previous', 'exhibitio' )
-                    . '</span><h3 class="nav-title">%link</h3>'
-                ); ?>
-
+                <?php if ( $next_link ) : ?>
+                    <div class="nav-next">
+                        <?php echo wp_kses_post( $next_link ); ?>
+                    </div>
+                <?php endif; ?>
             </div>
-
-            <div class="nav-next">
-
-                <?php next_post_link(
-                    '<span class="nav-label">'
-                    . __( 'Next', 'exhibitio' )
-                    . ' &raquo;</span><h3 class="nav-title">%link</h3>'
-                ); ?>
-
-            </div>
-
-        </div>
-
-    </nav><!-- .post-navigation -->
+        </nav><!-- .post-navigation -->
+    <?php endif; ?>
 
 
     <!-- ==================================================

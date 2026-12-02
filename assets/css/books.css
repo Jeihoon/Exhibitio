@@ -6,9 +6,10 @@
 .book-info{min-width:0}
 .book-info h1,.book-info h2{margin:8px 0 10px}
 .book-info h2 a{color:inherit;text-decoration:none}
-.book-kicker{color:var(--exhibitio-accent,#987b49);font-size:16px;letter-spacing:1px;text-transform:uppercase;margin-bottom:10px}
+.exhibitio-books :is(.book-kicker,.book-subtitle,.book-meta){color:var(--exhibitio-muted,#666)}
+.book-kicker{font-size:16px;letter-spacing:1px;text-transform:uppercase;margin-bottom:10px}
 .book-subtitle{font-style:italic}
-.book-meta{font-size:.9em;opacity:.8;margin-top:20px}
+.book-meta{font-size:.9em;margin-top:20px}
 .book-meta p{margin:0 0 6px}
 .book-meta strong{font-weight:600}
 .book-description{line-height:1.75;overflow-wrap:anywhere}

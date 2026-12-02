@@ -407,6 +407,24 @@
   transform: translateY(-2px);
 }
 
+/* Primary action follows the theme accent when contrast-color() is available. */
+.hero-slider .hero-content a.exhibitio-author-hero__button--primary,
+.hero-slider .hero-content a.exhibitio-author-hero__button--primary:is(:hover, :focus-visible) {
+  background: #fff;
+  color: #111;
+  border-color: var(--exhibitio-accent, #503AA8);
+  box-shadow: none;
+  transition-property: transform;
+}
+
+@supports (color: contrast-color(#000)) {
+  .hero-slider .hero-content a.exhibitio-author-hero__button--primary,
+  .hero-slider .hero-content a.exhibitio-author-hero__button--primary:is(:hover, :focus-visible) {
+    background: var(--exhibitio-accent, #503AA8);
+    color: contrast-color(var(--exhibitio-accent, #503AA8));
+  }
+}
+
 /* ==========================================================
    13. CONTENT ALIGNMENT
 ========================================================== */
