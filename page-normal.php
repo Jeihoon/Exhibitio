@@ -12,9 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 get_header();
 ?>
 
-<main id="primary"
-      class="site-main container"
-      style="margin-top: 30px;">
+<main id="primary" class="site-main page-layout container">
 
     <div class="content-area">
 

@@ -1,239 +1,79 @@
 <?php
-/**
- * ==========================================================
- * EXHIBITIO — BOOK CONTENT TEMPLATE
- * ==========================================================
- */
-
 if ( ! defined( 'ABSPATH' ) ) {
-    exit;
+	exit;
 }
 
-
-/* ==========================================================
-   BOOK ATTRIBUTES
-========================================================== */
-
-$id        = get_the_ID();
-$type      = get_post_meta( $id, '_book_type', true );
-$status    = get_post_meta( $id, '_book_status', true );
-$subtitle  = get_post_meta( $id, '_book_subtitle', true );
-$publisher = get_post_meta( $id, '_book_publisher', true );
-$release   = get_post_meta( $id, '_book_release', true );
-
+$id      = get_the_ID();
+$component = ! empty( $args['component'] );
+$single  = ! $component && is_singular( 'book' );
+$heading = empty( $args['grouped'] ) ? 'h2' : 'h3';
+$types   = wp_get_post_terms( $id, 'publication_type', array( 'fields' => 'names' ) );
+$format  = get_post_meta( $id, '_book_type', true );
+$type    = $types && ! is_wp_error( $types ) ? implode( ', ', $types ) : $format;
+$author  = get_post_meta( $id, '_book_author', true );
+$release = exhibitio_publication_release_date( get_post_meta( $id, '_book_release', true ) );
 ?>
-
-<article
-    <?php post_class( 'exhibitio-book-card' ); ?>
-    id="post-<?php the_ID(); ?>">
-
-
-    <!-- ==================================================
-         BOOK COVER
-    ================================================== -->
-
-    <?php if ( has_post_thumbnail() ) : ?>
-
-        <div class="book-cover">
-
-            <?php if ( ! is_singular( 'book' ) ) : ?>
-
-                <a href="<?php the_permalink(); ?>">
-
-            <?php endif; ?>
-
-            <?php the_post_thumbnail( 'large' ); ?>
-
-            <?php if ( ! is_singular( 'book' ) ) : ?>
-
-                </a>
-
-            <?php endif; ?>
-
-        </div>
-
-    <?php endif; ?>
-
-
-    <div class="book-info">
-
-
-        <!-- ==============================================
-             PUBLICATION TYPE AND STATUS
-        =============================================== -->
-
-        <?php if ( $type || $status ) : ?>
-
-            <div class="book-kicker">
-
-                <?php
-                echo esc_html(
-                    implode(
-                        ' · ',
-                        array_filter( [ $type, $status ] )
-                    )
-                );
-                ?>
-
-            </div>
-
-        <?php endif; ?>
-
-
-        <!-- ==============================================
-             BOOK TITLE
-        =============================================== -->
-
-        <?php if ( is_singular( 'book' ) ) : ?>
-
-            <h1>
-                <?php the_title(); ?>
-            </h1>
-
-        <?php else : ?>
-
-            <h2>
-                <a href="<?php the_permalink(); ?>">
-                    <?php the_title(); ?>
-                </a>
-            </h2>
-
-        <?php endif; ?>
-
-
-        <!-- ==============================================
-             BOOK SUBTITLE
-        =============================================== -->
-
-        <?php if ( $subtitle ) : ?>
-
-            <p class="book-subtitle">
-
-                <?php echo esc_html( $subtitle ); ?>
-
-            </p>
-
-        <?php endif; ?>
-
-
-        <!-- ==============================================
-             BOOK DESCRIPTION
-        =============================================== -->
-
-        <div class="book-description">
-
-            <?php
-
-            if ( is_singular( 'book' ) ) {
-
-                the_content();
-
-                wp_link_pages();
-
-            } elseif ( has_excerpt() ) {
-
-                the_excerpt();
-
-            } else {
-
-                echo wp_kses_post(
-                    wpautop(
-                        wp_strip_all_tags(
-                            strip_shortcodes(
-                                get_the_content()
-                            )
-                        )
-                    )
-                );
-
-            }
-
-            ?>
-
-        </div>
-
-
-        <!-- ==============================================
-             PUBLISHER AND RELEASE DATE
-        =============================================== -->
-
-        <?php if ( $publisher || $release ) : ?>
-
-            <div class="book-meta">
-
-
-                <!-- Publisher -->
-
-                <?php if ( $publisher ) : ?>
-
-                    <p>
-
-                        <strong>
-                            <?php esc_html_e(
-                                'Publisher:',
-                                'exhibitio'
-                            ); ?>
-                        </strong>
-
-                        <?php echo esc_html( $publisher ); ?>
-
-                    </p>
-
-                <?php endif; ?>
-
-
-                <!-- Release Date -->
-
-                <?php if ( $release ) : ?>
-
-                    <?php
-                    $timestamp = strtotime(
-                        $release . ' 12:00:00 UTC'
-                    );
-                    ?>
-
-                    <?php if ( false !== $timestamp ) : ?>
-
-                        <p>
-
-                            <strong>
-                                <?php esc_html_e(
-                                    'Release Date:',
-                                    'exhibitio'
-                                ); ?>
-                            </strong>
-
-                            <?php
-                            echo esc_html(
-                                wp_date(
-                                    get_option( 'date_format' ),
-                                    $timestamp,
-                                    new DateTimeZone( 'UTC' )
-                                )
-                            );
-                            ?>
-
-                        </p>
-
-                    <?php endif; ?>
-
-                <?php endif; ?>
-
-            </div>
-
-        <?php endif; ?>
-
-
-        <!-- ==============================================
-             PURCHASE AND READING LINKS
-        =============================================== -->
-
-        <?php
-        get_template_part(
-            'template-parts/book/purchase-links'
-        );
-        ?>
-
-    </div><!-- .book-info -->
-
+<article <?php post_class( 'exhibitio-book-card' ); ?> <?php if ( ! $component ) : ?>id="post-<?php the_ID(); ?>"<?php endif; ?>>
+	<?php if ( ( $args['show_image'] ?? true ) && has_post_thumbnail() ) : ?>
+		<div class="book-cover"><?php the_post_thumbnail( $single ? 'large' : 'medium_large' ); ?></div>
+	<?php endif; ?>
+	<div class="book-info">
+		<?php if ( $type ) : ?>
+			<p class="book-kicker"><?php echo esc_html( $type ); ?></p>
+		<?php endif; ?>
+		<?php if ( $single ) : ?>
+			<h1><?php the_title(); ?></h1>
+			<?php $subtitle = get_post_meta( $id, '_book_subtitle', true ); ?>
+			<?php if ( $subtitle ) : ?>
+				<p class="book-subtitle"><?php echo esc_html( $subtitle ); ?></p>
+			<?php endif; ?>
+		<?php else : ?>
+			<<?php echo esc_html( $heading ); ?>><a href="<?php the_permalink(); ?>"><?php the_title(); ?></a></<?php echo esc_html( $heading ); ?>>
+		<?php endif; ?>
+		<?php if ( $author ) : ?>
+			<p class="book-author"><?php echo esc_html( $author ); ?></p>
+		<?php endif; ?>
+		<?php if ( ! $single && $release ) : ?>
+			<p class="book-release"><?php echo esc_html( $release ); ?></p>
+		<?php endif; ?>
+		<?php if ( ! $single && ( $args['show_description'] ?? true ) && ( $component || has_excerpt() ) ) : ?>
+			<div class="book-description"><?php the_excerpt(); ?></div>
+		<?php endif; ?>
+		<?php if ( $single ) : ?>
+			<?php
+			$price = get_post_meta( $id, '_book_price', true );
+			$currency = get_post_meta( $id, '_book_currency', true );
+			$details = array(
+				array( __( 'Publisher', 'exhibitio' ), get_post_meta( $id, '_book_publisher', true ) ),
+				array( __( 'Release date', 'exhibitio' ), $release ),
+				array( __( 'ISBN', 'exhibitio' ), get_post_meta( $id, '_book_isbn', true ) ),
+				array( __( 'Pages', 'exhibitio' ), get_post_meta( $id, '_book_pages', true ) ),
+				array( __( 'Language', 'exhibitio' ), get_post_meta( $id, '_book_language', true ) ),
+				array( __( 'Literary format', 'exhibitio' ), $format !== $type ? $format : '' ),
+				array( __( 'Status', 'exhibitio' ), get_post_meta( $id, '_book_status', true ) ),
+				array( __( 'Price', 'exhibitio' ), '' !== $price && $currency ? $currency . ' ' . $price : '' ),
+			);
+			$details = array_filter( $details, static function ( $detail ) {
+				return is_scalar( $detail[1] ) && '' !== (string) $detail[1];
+			} );
+			if ( $details ) :
+				?>
+				<dl class="book-meta">
+					<?php foreach ( $details as list( $label, $value ) ) : ?>
+						<dt><?php echo esc_html( $label ); ?></dt>
+						<dd><?php echo esc_html( $value ); ?></dd>
+					<?php endforeach; ?>
+				</dl>
+			<?php endif; ?>
+			<div class="book-description">
+				<?php the_content(); ?>
+				<?php wp_link_pages(); ?>
+			</div>
+			<?php $pdf = exhibitio_publication_pdf_url( absint( get_post_meta( $id, '_book_pdf', true ) ) ); ?>
+			<?php if ( $pdf ) : ?>
+				<p class="book-download"><a href="<?php echo esc_url( $pdf ); ?>" download><?php esc_html_e( 'Download publication PDF', 'exhibitio' ); ?></a></p>
+			<?php endif; ?>
+		<?php endif; ?>
+		<?php get_template_part( 'template-parts/book/purchase-links' ); ?>
+	</div>
 </article>

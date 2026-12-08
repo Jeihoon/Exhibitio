@@ -19,6 +19,20 @@ get_header();
         the_post();
 
         get_template_part( 'template-parts/book/content', 'book' );
+        $related = exhibitio_related_publications( get_the_ID() );
+        if ( $related ) :
+            ?>
+            <section class="book-related" aria-labelledby="exhibitio-related-publications">
+                <h2 id="exhibitio-related-publications"><?php esc_html_e( 'Related Publications', 'exhibitio' ); ?></h2>
+                <ul>
+                    <?php foreach ( $related as $publication ) : ?>
+                        <li><a href="<?php echo esc_url( get_permalink( $publication ) ); ?>"><?php echo esc_html( get_the_title( $publication ) ); ?></a></li>
+                    <?php endforeach; ?>
+                </ul>
+            </section>
+            <?php
+        endif;
+
 
     endwhile;
     ?>
@@ -33,7 +47,7 @@ get_header();
         <a href="<?php echo esc_url( get_post_type_archive_link( 'book' ) ); ?>"
            class="book-back-link">
 
-            <?php esc_html_e( '← All Books', 'exhibitio' ); ?>
+            <?php esc_html_e( '← All Publications', 'exhibitio' ); ?>
 
         </a>
 

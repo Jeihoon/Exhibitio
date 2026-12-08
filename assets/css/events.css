@@ -1,0 +1,91 @@
+.exhibitio-events {
+    --event-border: var(--exhibitio-border, #d7d7d7);
+    padding-block: clamp(2rem, 5vw, 4.5rem);
+    overflow-wrap: anywhere;
+}
+.exhibitio-event-header { margin-block-end: clamp(1.5rem, 4vw, 3rem); }
+.exhibitio-event-header h1 { margin-block: 0 0.5rem; }
+.exhibitio-event-navigation ul,
+.exhibitio-event-navigation ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 0.875rem;
+    padding-inline-start: 0;
+    list-style: none;
+}
+.exhibitio-event-navigation a[aria-current="page"] {
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+}
+.exhibitio-event-filter { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; }
+.exhibitio-event-filter label { margin: 0; }
+.exhibitio-event-filter select { min-height: 2.75rem; max-width: 100%; }
+.exhibitio-event-row {
+    display: grid;
+    grid-template-columns: 5rem minmax(0, 1fr);
+    gap: clamp(1rem, 2.5vw, 2rem);
+    align-items: start;
+    padding-block: clamp(1.25rem, 3vw, 2rem);
+    border-block-start: 1px solid var(--event-border);
+}
+.exhibitio-event-row:has(.exhibitio-event-row-image) {
+    grid-template-columns: 5rem minmax(0, 1fr) minmax(0, 1.5fr);
+}
+.exhibitio-event-date-block {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    min-height: 6rem;
+    border-inline-start: 2px solid var(--exhibitio-accent, #503aa8);
+    color: var(--exhibitio-accent, #503aa8);
+    line-height: 1.15;
+}
+.exhibitio-event-date-block strong { font-size: 2.125rem; }
+.exhibitio-event-row-image { display: block; }
+.exhibitio-event-row-image img,
+.exhibitio-event-banner img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 0;
+}
+.exhibitio-event-row-image img { aspect-ratio: 4 / 3; object-fit: cover; }
+.exhibitio-event-row-content h2 { margin-block: 0 0.5rem; }
+.exhibitio-event-row-content p { margin-block: 0 0.5rem; }
+.exhibitio-event-kicker { font-weight: 700; }
+.exhibitio-event-button {
+    display: inline-block;
+    padding: 0.6rem 0.9rem;
+    border: 1px solid var(--exhibitio-accent, #503aa8);
+    border-radius: 0;
+    color: var(--exhibitio-accent, #503aa8);
+    background: transparent;
+    font-weight: 700;
+}
+.exhibitio-event-row-content .exhibitio-event-button { margin-block-start: 0.5rem; }
+.exhibitio-event-banner,
+.exhibitio-event-notice { margin-block-end: 1.75rem; }
+.exhibitio-event-notice {
+    border-inline-start: 2px solid var(--exhibitio-accent, #503aa8);
+    padding: 0.75rem 1rem;
+    font-weight: 700;
+}
+.exhibitio-event-body:has(.exhibitio-event-information) {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    align-items: start;
+    gap: clamp(1rem, 4vw, 3rem);
+}
+.exhibitio-event-information { border: 1px solid var(--event-border); padding: 1.25rem; }
+.exhibitio-event-information h2 { font-size: 1.35rem; }
+.exhibitio-event-speaker,
+.exhibitio-events .exhibitio-exhibition-related { margin-block: 2rem; }
+.exhibitio-event-speaker img { max-width: 100%; height: auto; margin-block-end: 0.75rem; }
+.exhibitio-event-speaker-bio { white-space: pre-line; }
+@media (max-width: 767px) {
+    .exhibitio-event-row,
+    .exhibitio-event-row:has(.exhibitio-event-row-image),
+    .exhibitio-event-body:has(.exhibitio-event-information) { grid-template-columns: minmax(0, 1fr); }
+    .exhibitio-event-date-block { width: 5rem; min-height: 4.75rem; }
+    .exhibitio-event-date-block strong { font-size: 1.75rem; }
+}

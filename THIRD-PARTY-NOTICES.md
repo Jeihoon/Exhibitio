@@ -33,7 +33,7 @@ THE SOFTWARE.
 
 ### First-party artwork
 
-The file `assets/images/placeholder.jpg` is original artwork created by Amin Rahnama, the Exhibitio theme author. It displays the word “Exhibitio” on a gray background and serves as a fallback image for blog cards, related posts, and the Exhibitio Recent Posts widget when a featured image is unavailable.
+The file `assets/images/placeholder.jpg` is original artwork created by Mohammad Amin Rahnama, the Exhibitio theme author. It displays the word “Exhibitio” on a gray background and serves as a fallback image for blog cards, related posts, and the Exhibitio Recent Posts widget when a featured image is unavailable.
 
 The artwork is licensed under GPL-2.0-or-later. The author has explicitly authorized its redistribution as part of Exhibitio, including its public source repository and installable theme package.
 

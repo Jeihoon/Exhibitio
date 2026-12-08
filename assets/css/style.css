@@ -488,6 +488,20 @@ body.topbar-mobile .top-bar {
   padding-top: 0;
 }
 
+/* Keep the first and last content margins inside their layout wrappers. */
+#primary.page-layout,
+#primary.front-page-content > .container,
+#primary.blog-page,
+#primary.exhibitio-books {
+  display: flow-root;
+}
+
+/* Let the last page section meet the footer. */
+#primary.page-layout,
+#primary.front-page-content > .container {
+  padding-block-end: 0;
+}
+
 /* Offset Bootstrap row margins where the blog container nears the viewport edges. */
 #primary.with-sidebar:is(.blog-page, .single-post-page) > .container {
   padding-inline: clamp(10px, calc(615px - 50%), 15px);
@@ -1350,6 +1364,33 @@ body.admin-bar.has-sticky-header-enabled .site-header {
 /* ==========================================================
    EXHIBITIO — RESPONSIVE HEADER
 ========================================================== */
+
+@media (min-width: 1161px) {
+    .header-center {
+        min-width: 0;
+    }
+
+    .header-center :is(.nav-left, .nav-right) {
+        min-width: 0;
+    }
+
+    .header-center:has(> .nav-left):has(> .nav-right) :is(.nav-left, .nav-right) {
+        flex: 1 1 0;
+    }
+
+    .header-center .menu {
+        flex-wrap: wrap;
+    }
+
+    .header-center .menu > li {
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    .header-center .menu > li > a {
+        overflow-wrap: anywhere;
+    }
+}
 
 @media (max-width: 1160px) {
 

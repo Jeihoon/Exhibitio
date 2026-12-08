@@ -1,7 +1,7 @@
 <?php
 if ( ! defined( 'ABSPATH' ) ) exit;
 
-define( 'EXHIBITIO_VERSION', '1.0.0' );
+define( 'EXHIBITIO_VERSION', '1.1.0' );
 define( 'EXHIBITIO_DIR', get_template_directory() );
 define( 'EXHIBITIO_URI', get_template_directory_uri() );
 
@@ -29,6 +29,12 @@ require_once EXHIBITIO_DIR . '/inc/customizer/customizer.php';
 
 // 3) Post Types
 require_once EXHIBITIO_DIR . '/inc/post-types/books.php';
+require_once EXHIBITIO_DIR . '/inc/post-types/exhibitions.php';
+require_once EXHIBITIO_DIR . '/inc/post-types/events.php';
+
+// Dynamic museum components and optional page-builder mapping.
+require_once EXHIBITIO_DIR . '/inc/blocks/museum-components.php';
+require_once EXHIBITIO_DIR . '/inc/integrations/museum-wpbakery.php';
 
 // 4) Admin Meta Box
 require_once EXHIBITIO_DIR . '/inc/admin/hero-slider-box.php';

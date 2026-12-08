@@ -58,3 +58,61 @@
 }
 @media(prefers-reduced-motion:reduce){.book-links a{transition:none}
 }
+
+.exhibitio-publication-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(1.25rem, 3vw, 2.5rem);
+}
+
+.exhibitio-publication-grid .exhibitio-book-card {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-end;
+    gap: 1rem;
+    padding: 0 0 1.25rem;
+    overflow-wrap: anywhere;
+}
+
+.exhibitio-publication-grid .book-cover {
+    margin-block-end: auto;
+    background-color: var(--exhibitio-surface, #f5f5f5);
+}
+
+.exhibitio-publication-grid .book-cover img {
+    aspect-ratio: 4 / 3;
+    max-height: none;
+}
+
+.book-filter {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.book-filter label { margin: 0; }
+.book-filter select { max-width: 100%; }
+.book-filter select,
+.book-filter button { min-height: 2.75rem; }
+.book-filter button { cursor: pointer; padding-inline: 1rem; }
+
+.exhibitio-books .book-meta {
+    display: grid;
+    grid-template-columns: minmax(0, max-content) minmax(0, 1fr);
+    gap: 0.35rem 1rem;
+    overflow-wrap: anywhere;
+}
+
+.exhibitio-books .book-meta dd { margin: 0; }
+.exhibitio-books .book-download,
+.exhibitio-books .book-related { margin-block-start: 1.5rem; }
+
+@media (max-width: 1023px) {
+    .exhibitio-publication-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 767px) {
+    .exhibitio-publication-grid { grid-template-columns: minmax(0, 1fr); }
+}

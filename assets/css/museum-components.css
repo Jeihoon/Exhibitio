@@ -1,0 +1,48 @@
+.exhibitio-museum-component.exhibitio-exhibitions,
+.exhibitio-museum-component.exhibitio-events,
+.exhibitio-museum-component.exhibitio-books {
+    max-width: none;
+    padding: 0;
+    margin: clamp(1.5rem, 4vw, 3rem) 0;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    container-type: inline-size;
+}
+.exhibitio-component-intro { white-space: pre-line; }
+.exhibitio-component-view-all { margin-block-start: 1.25rem; }
+.exhibitio-component-button {
+    display: inline-block;
+    padding: 0.6rem 0.9rem;
+    border: 1px solid currentColor;
+    border-radius: 0;
+    color: var(--exhibitio-accent, #503aa8);
+    font-weight: 700;
+}
+.exhibitio-museum-component .book-info h3 { margin: 8px 0 10px; }
+.exhibitio-museum-component .book-info h3 a { color: inherit; }
+.exhibitio-museum-component .book-purchase h3 { font-size: 1em; }
+
+@media (min-width: 768px) {
+    @container (max-width: 560px) {
+        .exhibitio-museum-component .exhibitio-publication-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .exhibitio-museum-component .exhibitio-event-row:has(.exhibitio-event-row-image) {
+            grid-template-columns: 5rem minmax(0, 1fr);
+        }
+        .exhibitio-museum-component .exhibitio-event-row:has(.exhibitio-event-row-image) .exhibitio-event-row-content {
+            grid-column: 2;
+        }
+    }
+
+    @container (max-width: 430px) {
+        .exhibitio-museum-component .exhibitio-publication-grid,
+        .exhibitio-museum-component .exhibitio-event-row,
+        .exhibitio-museum-component .exhibitio-event-row:has(.exhibitio-event-row-image),
+        .exhibitio-museum-component .exhibitio-exhibition-row:has(> .exhibitio-exhibition-row-image) {
+            grid-template-columns: minmax(0, 1fr);
+        }
+        .exhibitio-museum-component .exhibitio-event-row:has(.exhibitio-event-row-image) .exhibitio-event-row-content {
+            grid-column: auto;
+        }
+        .exhibitio-museum-component .exhibitio-exhibition-row:has(> .exhibitio-exhibition-row-image) { row-gap: 20px; }
+    }
+}

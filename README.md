@@ -1,71 +1,35 @@
 # Exhibitio
 
-Exhibitio is a classic WordPress theme by **Amin Rahnama** for museums, galleries, exhibitions, and cultural publishers. It gives structured editorial content, collections, and publications a consistent presentation on desktop and mobile. The theme uses the WordPress template hierarchy, reusable template parts, and native editor and Customizer controls. WPBakery is an optional extension.
+Exhibitio 1.1.0 is a classic WordPress theme by Amin Rahnama for museums, galleries, and cultural institutions. It includes a native homepage hero, responsive navigation, Customizer controls, and archives for Publications, Exhibitions, and Events.
 
-![The fictional Meridian Museum homepage with the Threads of Light hero](docs/screenshots/homepage-hero.png)
+See the [1.1.0 changelog](CHANGELOG.md) for the museum content features and verification results.
 
-## Portfolio case study
+## Installation
 
-**Meridian Museum of Art & Material Culture** is a fictional demonstration. Its exhibitions, publications, and museum articles show how the theme handles a cultural site's navigation and editorial content. The project owner authorized publication of the Meridian artwork, book covers, hero backgrounds, and branding as displayed in these screenshots.
+Open **Appearance → Themes → Add New → Upload Theme** in WordPress. Upload `exhibitio-1.1.0.zip`, install, and activate Exhibitio. Configure branding, menus, and widgets in WordPress.
 
-| Desktop | Mobile |
-| --- | --- |
-| [Exhibitions layout](docs/screenshots/desktop-exhibitions.png) | [Off-canvas navigation](docs/screenshots/mobile-navigation.png) |
-| [Blog with sidebar](docs/screenshots/desktop-blog.png) | [Single article](docs/screenshots/mobile-article.png) |
-| [Expanded Exhibitions mega menu](docs/screenshots/desktop-mega-menu.png) | [Books archive](docs/screenshots/mobile-books.png) |
-| [Four-column museum footer](docs/screenshots/desktop-footer.png) | |
+Use the theme and its native museum shortcodes immediately after activation. If you choose to use WPBakery, obtain and maintain your own appropriate license from the [official vendor](https://wpbakery.com/) and install the vendor package separately.
 
-![Exhibitions page with alternating gallery photographs and editorial sections](docs/screenshots/desktop-exhibitions.png)
+## Upgrade and rollback
 
-<details>
-<summary>More desktop, mobile, and feature screenshots</summary>
+1. Back up the database and theme files together and verify that the backup restores on a disposable site. Keep the theme directory named `exhibitio`.
+2. Upload the ZIP through **Appearance → Themes** and choose the replacement option. Check Books, retailer links, menus, hero slides, widgets, Customizer settings, Pages, and saved builder content.
+3. Review ownership of `/publications/`, `/exhibitions/`, and `/events/`, their child URLs, and inbound links. Resolve conflicts before enabling canonical routes. Preserve Page IDs and content during any approved moves, then review custom links in menus, hero slides, and builder content.
+4. Set the corresponding option to `1` for each verified namespace. The options are `exhibitio_publications_canonical`, `exhibitio_exhibitions_canonical`, and `exhibitio_events_canonical`. Soft-flush rewrites once if the Publications setting changes. Verify archive pagination, individual records, REST endpoints, feeds, and legacy Books redirects.
+5. To reverse canonical cutover, restore the previous options, soft-flush Publications rewrites if needed, and reverse approved Page moves and reference edits. To roll back the theme upgrade, restore the matching theme files and database backup together.
 
-![Expanded Exhibitions navigation with a gallery image and three groups of links](docs/screenshots/desktop-mega-menu.png)
-![Desktop Blog with a two-column post grid and sidebar](docs/screenshots/desktop-blog.png)
-![Mobile article with a clear title hierarchy and adjacent-post navigation](docs/screenshots/mobile-article.png)
-![Mobile Books archive with publication covers and metadata](docs/screenshots/mobile-books.png)
-![Open mobile drawer showing the museum navigation links](docs/screenshots/mobile-navigation.png)
-![Desktop footer with museum information, navigation, and fictional contact details](docs/screenshots/desktop-footer.png)
+## Compatibility
 
-</details>
+The declared minimums are WordPress 6.5 and PHP 7.4. Verified runtimes were WordPress 6.5 with PHP 7.4.30 and PHP 8.3.37, and WordPress 7.1.5 with PHP 8.3.37. For production, use a current patch release on a [supported PHP branch](https://www.php.net/supported-versions.php) compatible with your WordPress installation and plugins. PHP 8.3 is the verified supported branch.
 
-## Theme features
+### Optional WPBakery integration
 
-- Responsive custom header with configurable logo states, sticky mode, optional transparent mode on eligible static homepages, desktop mega menus, mobile off-canvas navigation, search, and a ticket link.
-- Native homepage hero slider with editable slides, images, text, overlays, and buttons.
-- Books custom post type with a native archive, single-Book template, publication metadata, and optional retailer links.
-- Responsive Blog index with sidebar, single-article layout, adjacent-post links, and pagination for the WordPress posts index.
-- Customizer controls for branding, typography, and colors. Native widget areas include the top bar, sidebar, and four footer columns. Custom widgets cover recent posts, categories, and social links.
-- Keyboard navigation with menu disclosures, Escape dismissal, drawer focus containment, and focus restoration. Targeted fixes address layout overflow, heading hierarchy, and text and button contrast.
-- Optional WPBakery frontend rendering through WordPress's content pipeline, including tested nested and stretched rows.
+Exhibitio is a free, open-source theme distributed under GPL-2.0-or-later. WPBakery Page Builder is an optional, separately licensed commercial plugin. Clients and users who choose it must obtain and maintain their own appropriate license directly from [WPBakery](https://wpbakery.com/). Use the official vendor package.
 
-## Stack
+Exhibitio works without WPBakery. The theme registers its optional Exhibitions, Events, and Publications elements only when the required WPBakery API is available. Exhibitio never downloads commercial plugins automatically or checks WPBakery license ownership to control theme features. The release contains no commercial plugin files or license keys.
 
-PHP and WordPress APIs implement theme setup, templates, metadata, navigation, and widgets. HTML, CSS, and JavaScript provide the presentation and interactions. Bootstrap **4.4.1 CSS** is bundled. Swiper uses the externally loaded **10.x** series, Font Awesome Free **6.4.0** loads from cdnjs, and typography uses Google Fonts. Composer manages development tooling, including PHPCS, WordPress Coding Standards, and PHPCompatibilityWP. Playwright **1.65.1** provides the browser smoke suite.
-
-## Install the theme
-
-1. Download `exhibitio-1.0.0.zip` once the release is published.
-2. Open WordPress administration and go to **Appearance → Themes**.
-3. Choose **Add New**, then **Upload Theme**.
-4. Select the ZIP, install the theme, and activate **Exhibitio**.
-
-The theme ZIP contains the production theme and licensing notices. Meridian content, database exports, uploads, original demonstration artwork, WPBakery, and development tooling are excluded.
-
-## Local development
-
-See [DEVELOPMENT.md](DEVELOPMENT.md) for LocalWP setup, Composer and npm installation, PHP and JavaScript checks, PHPCS, and the Playwright workflow. [AGENTS.md](AGENTS.md) documents the project's development rules and approval boundaries.
-
-## Verified scope and limitations
-
-Local development used WordPress **7.1.5** and PHP **8.3.37**. Verification included PHP and JavaScript syntax checks, responsive Chromium checks, keyboard interaction, and focus management. Targeted tests covered header, Blog and article overflow, metadata and article text contrast, and the hero button's normal, hover, and keyboard-focus states. WPBakery 9.2 frontend rendering was exercised on selected LocalWP pages.
-
-- PHP 7.4 compatibility was checked statically. PHP 7.4 runtime behavior and browser coverage beyond the tested Chromium configurations remain unverified.
-- The hero color fallback was emulated in Chrome. The demonstration has no live secondary hero button.
-- Legacy PHPCS findings remain. The tested interactions and contrast checks do not constitute a full accessibility or security audit.
-- WPBakery is optional and external. Local integration tests do not establish the installed package's authenticity. Obtain an official vendor package before deployment with WPBakery. Authenticated editor behavior remains unverified.
-- The Meridian demonstration content and uploads are separate from this theme.
+Native shortcode functionality was verified independently of WPBakery. Element registration and autocomplete passed API stub testing. Live WPBakery editor compatibility remains pending verification with an official vendor package.
 
 ## License
 
-Exhibitio is GPL-2.0-or-later. See [LICENSE](LICENSE), [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) for Bootstrap and external dependency attribution, and [readme.txt](readme.txt) for the theme's release metadata.
+Exhibitio is licensed under GNU GPL version 2 or later. See [LICENSE](LICENSE) and [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). The original theme placeholder is licensed for redistribution under GPL-2.0-or-later.
